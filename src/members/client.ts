@@ -93,7 +93,7 @@ export class MembersClient {
    * @public
    */
   async listInvites(options: ListOptions = {}): Promise<Paged<Invite>> {
-    return this.#client.paged<Invite>(`${this.#path()}/invites`, listQuery(options), options);
+    return this.#client.paged<Invite>(this.#invitesPath(), listQuery(options), options);
   }
 
   /**
@@ -106,7 +106,7 @@ export class MembersClient {
    * @public
    */
   async createInvite(request: CreateInviteRequest, options?: RequestOptions): Promise<Invite> {
-    return (await this.#client.post(`${this.#path()}/invites`, request, options)).as<Invite>();
+    return (await this.#client.post(this.#invitesPath(), request, options)).as<Invite>();
   }
 
   /**
@@ -119,7 +119,7 @@ export class MembersClient {
    * @public
    */
   async revokeInvite(inviteId: string, options?: RequestOptions): Promise<boolean> {
-    await this.#client.delete(`${this.#path()}/invites/${encodeURIComponent(inviteId)}`, options);
+    await this.#client.delete(`${this.#invitesPath()}/${encodeURIComponent(inviteId)}`, options);
     return true;
   }
 
@@ -135,7 +135,7 @@ export class MembersClient {
   async confirmInvite(inviteId: string, options?: RequestOptions): Promise<Member> {
     return (
       await this.#client.post(
-        `${this.#path()}/invites/${encodeURIComponent(inviteId)}/confirm`,
+        `${this.#invitesPath()}/${encodeURIComponent(inviteId)}/confirm`,
         undefined,
         options,
       )
@@ -144,5 +144,9 @@ export class MembersClient {
 
   #path(): string {
     return `/tenants/${encodeURIComponent(this.#tenantSlug)}/members`;
+  }
+
+  #invitesPath(): string {
+    return `/tenants/${encodeURIComponent(this.#tenantSlug)}/invites`;
   }
 }
