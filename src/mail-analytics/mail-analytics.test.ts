@@ -93,6 +93,11 @@ describe("MailAnalyticsClient interval validation", () => {
     expect(() => client().breakdown({ ...options, limit: 20 })).not.toThrow();
   });
 
+  it("uses the Corbie usage metric names", () => {
+    expect(mailAnalyticsMetric.usageUnits).toBe("usage_units");
+    expect(mailAnalyticsDimension.usageMetric).toBe("usage_metric");
+  });
+
   it("sends the operation, interval, metric, dimension, and limit", async () => {
     const stub = createFetchStub(() => ({ status: 200, body: "{}" }));
     const analytics = makeClient(stub.fetch).workspace("acme").mailAnalytics();
