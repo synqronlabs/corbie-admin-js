@@ -1,6 +1,6 @@
 {
   "name": "@corbie-js/admin",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "TypeScript SDK for the Corbie control-plane admin API: domains, listeners, suppressions, webhooks, analytics, and more.",
   "keywords": [
     "admin",
