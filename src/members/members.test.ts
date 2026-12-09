@@ -45,15 +45,42 @@ describe("MembersClient", () => {
     expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/members/u1");
   });
 
-  it("creates an invite", async () => {
-    const stub = createFetchStub(() => ({ status: 201, body: inviteJson }));
-    const invite = await makeClient(stub.fetch)
-      .workspace("acme")
-      .members()
-      .createInvite({ email: "new@example.com", role: "operator" });
+  it("manages invites under the tenant", async () => {
+    const stub = createFetchStub((request) => {
+      if (request.method === "GET") {
+        return {
+          status: 200,
+          body: `[${inviteJson}]`,
+          headers: { "X-Next-Page-Token": "next" },
+        };
+      }
+      if (request.method === "DELETE") {
+        return { status: 204 };
+      }
+      if (request.url.endsWith("/confirm")) {
+        return { status: 200, body: memberJson };
+      }
+      return { status: 201, body: inviteJson };
+    });
+    const members = makeClient(stub.fetch).workspace("acme").members();
 
-    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/members/invites");
-    expect(stub.calls[0]?.body).toBe('{"email":"new@example.com","role":"operator"}');
+    const page = await members.listInvites({ pageSize: 10 });
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/invites");
+    expect(queryOf(stub.calls[0]).get("page_size")).toBe("10");
+    expect(page.firstPage.nextPageToken).toBe("next");
+    expect(page.firstPage.items[0]?.status).toBe("pending");
+
+    const invite = await members.createInvite({ email: "new@example.com", role: "operator" });
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/invites");
+    expect(stub.calls[1]?.body).toBe('{"email":"new@example.com","role":"operator"}');
     expect(invite.status).toBe("pending");
+
+    await members.revokeInvite("i1");
+    expect(stub.calls[2]?.method).toBe("DELETE");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/invites/i1");
+
+    const confirmed = await members.confirmInvite("i1");
+    expect(pathOf(stub.calls[3])).toBe("/v1/tenants/acme/invites/i1/confirm");
+    expect(confirmed.userId).toBe("u1");
   });
 });
