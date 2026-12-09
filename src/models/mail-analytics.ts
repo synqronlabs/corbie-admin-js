@@ -40,8 +40,8 @@ export const mailAnalyticsDimension = {
   stream: "stream",
   /** Channel. */
   channel: "channel",
-  /** Billable metric. */
-  billableMetric: "billable_metric",
+  /** Usage metric. */
+  usageMetric: "usage_metric",
   /** Outcome. */
   outcome: "outcome",
   /** SMTP response class. */
@@ -90,8 +90,8 @@ export const mailAnalyticsMetric = {
   egressTasks: "egress_tasks",
   /** Data bytes. */
   dataBytes: "data_bytes",
-  /** Billable units. */
-  billableUnits: "billable_units",
+  /** Usage units. */
+  usageUnits: "usage_units",
   /** Terminal tasks. */
   terminalTasks: "terminal_tasks",
   /** Succeeded tasks. */
@@ -399,8 +399,8 @@ export interface MailAnalyticsMetrics {
   readonly egressTasks: number;
   /** Data bytes. */
   readonly dataBytes: number;
-  /** Billable units. */
-  readonly billableUnits: number;
+  /** Usage units. */
+  readonly usageUnits: number;
   /** Terminal outcomes. */
   readonly terminalOutcomes: MailAnalyticsTerminalOutcomes;
   /** Delivery success rate. */
