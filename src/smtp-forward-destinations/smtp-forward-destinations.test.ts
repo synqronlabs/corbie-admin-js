@@ -47,7 +47,7 @@ describe("SmtpForwardDestinationsClient", () => {
       .workspace("acme")
       .smtpForwardDestinations()
       .getByRef("forwarding");
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/smtp-forward-destinations/ref/forwarding");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/smtp-forward-destinations/ref/forwarding");
     expect(byRef.id).toBe("f1");
   });
 
@@ -57,7 +57,7 @@ describe("SmtpForwardDestinationsClient", () => {
 
     const result = await client.confirm({ token: "x".repeat(40) });
     expect(result.verified).toBe(true);
-    expect(pathOf(stub.calls[0])).toBe("/v2/smtp-forward-destination-verifications/confirm");
+    expect(pathOf(stub.calls[0])).toBe("/v1/smtp-forward-destination-verifications/confirm");
 
     await expect(client.confirm({ token: "short" })).rejects.toThrow("between 40 and 128");
   });
@@ -70,7 +70,7 @@ describe("SmtpForwardDestinationsClient", () => {
       .get("f1");
     await destination.sendVerification();
     expect(pathOf(stub.calls[1])).toBe(
-      "/v2/tenants/acme/smtp-forward-destinations/f1/send-verification",
+      "/v1/tenants/acme/smtp-forward-destinations/f1/send-verification",
     );
     expect(stub.calls[1]?.method).toBe("POST");
   });

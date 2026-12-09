@@ -44,13 +44,13 @@ describe("InboundRoutesClient", () => {
       domainName: "inbound.example",
       onboardDomainIfMissing: true,
     });
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/inbound-routes");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/inbound-routes");
     expect(stub.calls[0]?.body).toBe(
       '{"mta_listener_id":"l1","domain_name":"inbound.example","onboard_domain_if_missing":true}',
     );
 
     await makeClient(stub.fetch).workspace("acme").inboundRoutes().get("r1");
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/inbound-routes/r1");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/inbound-routes/r1");
   });
 
   it("updates and reloads the entity", async () => {

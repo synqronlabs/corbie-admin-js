@@ -59,7 +59,7 @@ describe("SmtpRelaysClient", () => {
     );
 
     const relay = await makeClient(stub.fetch).workspace("acme").smtpRelays().getByRef("primary");
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/smtp-relays/ref/primary");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/smtp-relays/ref/primary");
     expect(relay).toBeInstanceOf(SmtpRelay);
     expect(relay.id).toBe("r1");
   });
@@ -80,11 +80,11 @@ describe("SmtpRelaysClient", () => {
     expect(stub.calls[1]?.method).toBe("PUT");
 
     await relay.setActive(false);
-    expect(pathOf(stub.calls[2])).toBe("/v2/tenants/acme/smtp-relays/r1/active");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/smtp-relays/r1/active");
     expect(stub.calls[2]?.body).toBe('{"is_active":false}');
 
     await relay.delete();
     expect(stub.calls[3]?.method).toBe("DELETE");
-    expect(pathOf(stub.calls[3])).toBe("/v2/tenants/acme/smtp-relays/r1");
+    expect(pathOf(stub.calls[3])).toBe("/v1/tenants/acme/smtp-relays/r1");
   });
 });

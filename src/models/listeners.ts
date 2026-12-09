@@ -69,7 +69,7 @@ export interface ListenerData {
 }
 
 /**
- * Request body for `POST /v2/tenants/{slug}/listeners`.
+ * Request body for `POST /v1/tenants/{slug}/listeners`.
  *
  * @public
  */
@@ -85,7 +85,7 @@ export interface CreateListenerRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/listeners/{id}`.
+ * Request body for `PUT /v1/tenants/{slug}/listeners/{id}`.
  *
  * @public
  */
@@ -95,7 +95,7 @@ export interface UpdateListenerRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/listeners/{id}/rspamd-scanning`.
+ * Request body for `PUT /v1/tenants/{slug}/listeners/{id}/rspamd-scanning`.
  *
  * @public
  */
@@ -122,7 +122,7 @@ export interface ListenerNotificationSetting {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/listeners/{id}/notifications`.
+ * Request body for `PUT /v1/tenants/{slug}/listeners/{id}/notifications`.
  *
  * @public
  */

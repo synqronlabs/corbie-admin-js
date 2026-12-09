@@ -79,7 +79,7 @@ export interface DomainListenerGrant {
   readonly listenerId: string;
   /** Human-readable listener name. */
   readonly listenerDisplayName: string;
-  /** Always `submission` in v2. */
+  /** Always `submission` in v1. */
   readonly listenerType: ListenerType;
   /** The mail stream the listener serves. */
   readonly streamType: StreamType;
@@ -127,7 +127,7 @@ export interface DomainData {
 }
 
 /**
- * Request body for `POST /v2/tenants/{slug}/domains`.
+ * Request body for `POST /v1/tenants/{slug}/domains`.
  *
  * @public
  */
@@ -139,7 +139,7 @@ export interface CreateDomainRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/domains/{domain_id}`.
+ * Request body for `PUT /v1/tenants/{slug}/domains/{domain_id}`.
  *
  * This is a full replacement of the writable domain configuration; pass `null`
  * for `dmarcReportAddress` to clear it.

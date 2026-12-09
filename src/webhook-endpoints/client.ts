@@ -116,7 +116,7 @@ export class WebhookEndpointsClient {
   }
 
   /**
-   * Stores a credential that `mx.http` calls to an endpoint send as a header.
+   * Stores a credential that `corbie.http` calls to an endpoint send as a header.
    *
    * The credential is scoped to one endpoint and is write-only.
    *
@@ -141,7 +141,7 @@ export class WebhookEndpointsClient {
   }
 
   /**
-   * Removes an endpoint's stored credential so `mx.http` calls are signed again.
+   * Removes an endpoint's stored credential so `corbie.http` calls are signed again.
    *
    * The operation is idempotent.
    *

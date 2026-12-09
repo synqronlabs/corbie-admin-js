@@ -104,7 +104,7 @@ describe("MailAnalyticsClient interval validation", () => {
       limit: 5,
     });
 
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/mail-analytics/breakdown");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/mail-analytics/breakdown");
     const params = queryOf(stub.calls[0]);
     expect(params.get("start_at")).toBe(validInterval.startAt);
     expect(params.get("end_at")).toBe(validInterval.endAt);
@@ -131,7 +131,7 @@ describe("MailAnalyticsClient interval validation", () => {
 
     const overview = await analytics.listenerOverview({ ...validInterval, listenerId: "l1" });
 
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/mail-analytics/listener-overview");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/mail-analytics/listener-overview");
     const params = queryOf(stub.calls[0]);
     expect(params.get("listener_id")).toBe("l1");
     expect(params.get("start_at")).toBe(validInterval.startAt);

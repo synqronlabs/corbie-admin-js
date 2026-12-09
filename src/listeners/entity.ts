@@ -12,7 +12,7 @@ import type {
   UpdateListenerRequest,
 } from "../models/listeners.js";
 import { RoutingScriptsClient } from "../routing-scripts/client.js";
-import { ApiKeysClient } from "./api-keys.js";
+import { ListenerCredentialsClient } from "./credentials.js";
 import { ListenerMtaRateLimitClient } from "./mta-rate-limit.js";
 import { SendingDomainPoliciesClient } from "./sending-domain-policy.js";
 
@@ -169,14 +169,14 @@ export class Listener extends Entity<ListenerData> {
   }
 
   /**
-   * Accesses this listener's API keys.
+   * Accesses this listener's credentials.
    *
-   * @returns A client for API-key operations.
+   * @returns A client for listener-credential operations.
    *
    * @public
    */
-  apiKeys(): ApiKeysClient {
-    return new ApiKeysClient({ client: this.client, path: `${this.path}/api-keys` });
+  credentials(): ListenerCredentialsClient {
+    return new ListenerCredentialsClient({ client: this.client, path: `${this.path}/credentials` });
   }
 
   /**

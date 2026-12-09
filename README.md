@@ -1,21 +1,20 @@
-# mxRaven Admin SDK (TypeScript)
+# Corbie Admin SDK (TypeScript)
 
-[![npm](https://img.shields.io/npm/v/@mxraven/admin?label=NPM&color=007ec6&style=for-the-badge)](https://www.npmjs.com/package/@mxraven/admin)
-[![CI](https://img.shields.io/github/actions/workflow/status/synqronlabs/mxraven-admin-js/ci.yml?branch=main&label=CI&style=for-the-badge)](https://github.com/synqronlabs/mxraven-admin-js/actions/workflows/ci.yml)
-[![API reference](https://img.shields.io/badge/DOCS-API%20REFERENCE-007ec6?style=for-the-badge)](https://synqronlabs.github.io/mxraven-admin-js/)
+[![npm](https://img.shields.io/npm/v/@corbie-js/admin?label=NPM&color=007ec6&style=for-the-badge)](https://www.npmjs.com/package/@corbie-js/admin)
+[![CI](https://img.shields.io/github/actions/workflow/status/synqronlabs/corbie-admin-js/ci.yml?branch=main&label=CI&style=for-the-badge)](https://github.com/synqronlabs/corbie-admin-js/actions/workflows/ci.yml)
+[![API reference](https://img.shields.io/badge/DOCS-API%20REFERENCE-007ec6?style=for-the-badge)](https://synqronlabs.github.io/corbie-admin-js/)
 [![license](https://img.shields.io/badge/LICENSE-APACHE%202.0-007ec6?style=for-the-badge)](./LICENSE)
-[![Node.js](https://img.shields.io/node/v/@mxraven/admin?label=NODE&color=fe7d37&style=for-the-badge)](https://nodejs.org)
+[![Node.js](https://img.shields.io/node/v/@corbie-js/admin?label=NODE&color=fe7d37&style=for-the-badge)](https://nodejs.org)
 
-A TypeScript SDK for the mxRaven **control-plane admin API**. It manages a
-workspace end to end over the same `/v2` REST surface the customer dashboard
-uses: domains, listeners, routing scripts, API keys, suppressions, recipient sets,
-auto-reply templates, forwarding destinations, inbound routes, relays, storage
-integrations, webhook endpoints, identity providers, connected applications,
-quotas, rate limits, abuse control, governance, mail analytics, and the public auth login
-context.
+A TypeScript SDK for the Corbie **control-plane admin API**. It manages a
+workspace end to end over the same `/v1` REST surface the customer dashboard
+uses: domains, listeners and listener credentials, routing scripts, suppressions,
+recipient sets, auto-reply templates, forwarding destinations, inbound routes,
+relays, storage integrations, webhook endpoints, connected applications,
+deliverability, quotas, rate limits, governance, and mail analytics.
 
 Full method and model documentation lives in the
-[**API reference**](https://synqronlabs.github.io/mxraven-admin-js/).
+[**API reference**](https://synqronlabs.github.io/corbie-admin-js/).
 
 > **Status:** early development. The public API is not yet stable.
 
@@ -27,11 +26,11 @@ Full method and model documentation lives in the
 ## Install
 
 ```sh
-pnpm add @mxraven/admin
+pnpm add @corbie-js/admin
 # or
-npm install @mxraven/admin
+npm install @corbie-js/admin
 # or
-yarn add @mxraven/admin
+yarn add @corbie-js/admin
 ```
 
 ## Module formats
@@ -42,13 +41,13 @@ either module system works.
 **ESM**
 
 ```ts
-import { AdminClient } from "@mxraven/admin";
+import { AdminClient } from "@corbie-js/admin";
 ```
 
 **CommonJS**
 
 ```js
-const { AdminClient } = require("@mxraven/admin");
+const { AdminClient } = require("@corbie-js/admin");
 ```
 
 TypeScript consumers get types automatically (`dist/index.d.ts` for ESM,
@@ -57,19 +56,19 @@ TypeScript consumers get types automatically (`dist/index.d.ts` for ESM,
 ## Quick start (ESM)
 
 ```ts
-import { AdminClient, domainStatus } from "@mxraven/admin";
+import { AdminClient, domainStatus } from "@corbie-js/admin";
 
-const token = process.env.MXRAVEN_TOKEN;
+const token = process.env.CORBIE_TOKEN;
 if (token === undefined || token === "") {
-  throw new Error("MXRAVEN_TOKEN is required");
+  throw new Error("CORBIE_TOKEN is required");
 }
 
 const admin = new AdminClient({ token });
 const ws = admin.workspace("my-workspace");
 
-// Workspace identity and provisioning state.
+// Workspace identity and hold state.
 const tenant = await ws.tenant();
-console.log(tenant.slug, tenant.status, tenant.provisioningState);
+console.log(tenant.slug, tenant.status, tenant.held);
 
 // List domains. Pagination is hidden behind an async iterator.
 for await (const domain of await ws.domains().list()) {
@@ -88,30 +87,30 @@ if (!created.dkimVerified) {
 ## Authentication and client configuration
 
 The control plane authenticates every request with a bearer token (JWT or opaque
-access token) issued by ZITADEL, sent as `Authorization: Bearer <token>`. Public
-operations such as `admin.auth().loginContext(...)` work with a blank token.
+access token) issued by ZITADEL, sent as `Authorization: Bearer <token>`. Some
+public operations work with a blank token.
 
 ```ts
-import { AdminClient, defaultRateLimitConfig } from "@mxraven/admin";
+import { AdminClient, defaultRateLimitConfig } from "@corbie-js/admin";
 
 const admin = new AdminClient({
-  baseUrl: "https://api.mxraven.com", // default
+  baseUrl: "https://api.corbie.sh", // default
   token, // omit for public operations only
-  apiVersion: "v2", // default
+  apiVersion: "v1", // default
   timeoutMs: 60_000, // default
   rateLimit: { ...defaultRateLimitConfig, maxRetries: 5, maxBackoffMs: 120_000 },
   fetch: customFetch, // optional transport override
 });
 ```
 
-| Option       | Type              | Default                   | Notes                                   |
-| ------------ | ----------------- | ------------------------- | --------------------------------------- |
-| `baseUrl`    | `string`          | `https://api.mxraven.com` | Trailing slashes are stripped.          |
-| `token`      | `string`          | `""`                      | Bearer token; blank for public calls.   |
-| `apiVersion` | `string`          | `v2`                      | Prefixed to every client-relative path. |
-| `rateLimit`  | `RateLimitConfig` | `defaultRateLimitConfig`  | Retry behaviour for `429`.              |
-| `fetch`      | `FetchLike`       | `globalThis.fetch`        | Transport override.                     |
-| `timeoutMs`  | `number`          | `60000`                   | Per-request timeout.                    |
+| Option       | Type              | Default                  | Notes                                   |
+| ------------ | ----------------- | ------------------------ | --------------------------------------- |
+| `baseUrl`    | `string`          | `https://api.corbie.sh`  | Trailing slashes are stripped.          |
+| `token`      | `string`          | `""`                     | Bearer token; blank for public calls.   |
+| `apiVersion` | `string`          | `v1`                     | Prefixed to every client-relative path. |
+| `rateLimit`  | `RateLimitConfig` | `defaultRateLimitConfig` | Retry behaviour for `429`.              |
+| `fetch`      | `FetchLike`       | `globalThis.fetch`       | Transport override.                     |
+| `timeoutMs`  | `number`          | `60000`                  | Per-request timeout.                    |
 
 Read-only accessors: `admin.baseUrl`, `admin.apiVersion`, `admin.rateLimit`,
 `admin.token`.
@@ -133,7 +132,7 @@ When the control plane returns `429`, the client waits for `Retry-After`
 bounded number of attempts. `POST` and `PUT` are never retried automatically.
 
 ```ts
-import { AdminClient, disabledRateLimitConfig } from "@mxraven/admin";
+import { AdminClient, disabledRateLimitConfig } from "@corbie-js/admin";
 
 const admin = new AdminClient({ token, rateLimit: disabledRateLimitConfig });
 ```
@@ -155,32 +154,29 @@ const paged = await ws.domains().list({ signal: controller.signal });
 
 ## Client structure
 
-`AdminClient` is the connection plus the public `auth()` family.
-`admin.workspace(slug)` binds a tenant and exposes every tenant-scoped
-collection.
+`AdminClient` is the connection. `admin.workspace(slug)` binds a tenant and
+exposes every tenant-scoped collection.
 
-| Owner         | Accessor                     | Manages                                        |
-| ------------- | ---------------------------- | ---------------------------------------------- |
-| `Workspace`   | `tenant()`                   | Workspace identity and provisioning state      |
-| `Workspace`   | `domains()`                  | Sending-domain onboarding and DNS verification |
-| `Workspace`   | `listeners()`                | Submission and MTA listeners                   |
-| `Workspace`   | `routingScripts(listenerId)` | Lua routing scripts and revision history       |
-| `Workspace`   | `connectedApps()`            | Connected-application installs and consent     |
-| `Workspace`   | `suppressions()`             | Tenant recipient suppressions                  |
-| `Workspace`   | `recipientSets()`            | Reusable recipient collections and members     |
-| `Workspace`   | `autoReplyTemplates()`       | Auto-reply templates                           |
-| `Workspace`   | `smtpForwardDestinations()`  | Verified SMTP forwarding destinations          |
-| `Workspace`   | `inboundRoutes()`            | Recipient-domain routing to MTA listeners      |
-| `Workspace`   | `smtpRelays()`               | Tenant SMTP relay integrations                 |
-| `Workspace`   | `storageIntegrations()`      | Tenant object-storage integrations             |
-| `Workspace`   | `webhookEndpoints()`         | Webhook endpoints and secret rotation          |
-| `Workspace`   | `identityProviders()`        | Tenant external identity providers             |
-| `Workspace`   | `quotas()`                   | Effective tenant quotas and usage              |
-| `Workspace`   | `mtaRateLimits()`            | Tenant MTA rate-limit override                 |
-| `Workspace`   | `abuseControl()`             | Reputation, outbound pause, abuse findings     |
-| `Workspace`   | `governance()`               | Audit log, routing outcomes, IP pools, search  |
-| `Workspace`   | `mailAnalytics()`            | Mail activity and delivery aggregates          |
-| `AdminClient` | `auth()`                     | Public tenant login context                    |
+| Owner       | Accessor                     | Manages                                        |
+| ----------- | ---------------------------- | ---------------------------------------------- |
+| `Workspace` | `tenant()`                   | Workspace identity and hold state              |
+| `Workspace` | `domains()`                  | Sending-domain onboarding and DNS verification |
+| `Workspace` | `listeners()`                | Submission and MTA listeners                   |
+| `Workspace` | `routingScripts(listenerId)` | Lua routing scripts and revision history       |
+| `Workspace` | `connectedApps()`            | Connected-application installs                 |
+| `Workspace` | `suppressions()`             | Tenant recipient suppressions                  |
+| `Workspace` | `recipientSets()`            | Reusable recipient collections and members     |
+| `Workspace` | `autoReplyTemplates()`       | Auto-reply templates                           |
+| `Workspace` | `smtpForwardDestinations()`  | Verified SMTP forwarding destinations          |
+| `Workspace` | `inboundRoutes()`            | Recipient-domain routing to MTA listeners      |
+| `Workspace` | `smtpRelays()`               | Tenant SMTP relay integrations                 |
+| `Workspace` | `storageIntegrations()`      | Tenant object-storage integrations             |
+| `Workspace` | `webhookEndpoints()`         | Webhook endpoints and secret rotation          |
+| `Workspace` | `quotas()`                   | Effective tenant quotas and usage              |
+| `Workspace` | `mtaRateLimits()`            | Tenant MTA rate-limit override                 |
+| `Workspace` | `deliverability()`           | Workspace reputation                           |
+| `Workspace` | `governance()`               | Audit log, routing outcomes, IP pools, search  |
+| `Workspace` | `mailAnalytics()`            | Mail activity and delivery aggregates          |
 
 A workspace is a lightweight binding; `admin.workspace("a")` and
 `admin.workspace("b")` let you work across tenants from one client.
@@ -192,10 +188,9 @@ ws.slug; // "my-workspace"
 
 ### Scope
 
-The SDK covers the tenant-bound `/v2/tenants/{slug}/...` administration surface,
-the public auth login context, and the instance-wide grantable connected-app
-scope listing (`/v2/connected-apps/scopes`). Platform-operator routes
-(`/v2/platform/...`) and account self-service routes (`/v2/account/...`) are
+The SDK covers the tenant-bound `/v1/tenants/{slug}/...` administration surface.
+Platform-operator routes
+(`/v1/platform/...`) and account self-service routes (`/v1/account/...`) are
 intentionally out of scope, including billing catalog/checkout, plan changes,
 signup, account closure, and platform abuse administration. Use those endpoints
 through the low-level request API when a caller already holds the corresponding
@@ -231,7 +226,7 @@ Every entity exposes three things:
 - **operations** - `reload()`, mutations (`replace`, `update`, `setActive`,
   `rotateSecret`, `sendVerification`, …), and `delete()`.
 - **children** - strictly-owned collections and singletons:
-  `listener.routingScript()`, `listener.apiKeys()`,
+  `listener.routingScript()`, `listener.credentials()`,
   `listener.sendingDomainPolicy()`, `listener.mtaRateLimit()`,
   `set.members()`, `domain.listenerGrants()`.
 
@@ -283,7 +278,7 @@ Filterable list endpoints accept a single options object with enums for every
 closed value set. Unset filters are omitted.
 
 ```ts
-import { domainStatus } from "@mxraven/admin";
+import { domainStatus } from "@corbie-js/admin";
 
 const verified = await ws.domains().list({
   search: "example.com",
@@ -303,7 +298,7 @@ body and thrown as an `ApiException` or one of its status-specific subclasses.
 Branch on `code`, which is stable.
 
 ```ts
-import { ConflictException, NotFoundException, ValidationException } from "@mxraven/admin";
+import { ConflictException, NotFoundException, ValidationException } from "@corbie-js/admin";
 
 try {
   await ws.domains().create("example.com");
@@ -342,7 +337,7 @@ Every exception carries `status`, `code`, `title`, `detail`, `traceId`,
 - Unset optional request fields are omitted; `null` is preserved so it can clear
   a nullable field.
 - Create-only secrets are returned once and never on reads:
-  `IssuedAPIKey.secret` and `IssuedWebhookEndpoint.signingSecret`. Store them
+  `IssuedListenerCredential.secret` and `IssuedWebhookEndpoint.signingSecret`. Store them
   immediately.
 - Contract enums are `as const` objects with a derived union
   (`domainStatus.verified`, `listenerType.mta`, …).
@@ -419,7 +414,7 @@ Listener notification settings are read and updated with
 
 Common usage for each resource family. This is intentionally not the full API
 surface - every method, option, and model is documented in the
-[API reference](https://synqronlabs.github.io/mxraven-admin-js/) (or run
+[API reference](https://synqronlabs.github.io/corbie-admin-js/) (or run
 `pnpm run docs` to build it locally). Every method accepts `options.signal` for
 cancellation.
 
@@ -427,7 +422,7 @@ cancellation.
 
 ```ts
 const tenant = await ws.tenant();
-console.log(tenant.slug, tenant.status, tenant.provisioningState);
+console.log(tenant.slug, tenant.status, tenant.held);
 ```
 
 ### Domains - `ws.domains()`
@@ -487,13 +482,13 @@ for await (const revision of await script.listRevisions()) {
 await script.setBodyAccess(true); // MTA listeners only
 ```
 
-### API keys - `listener.apiKeys()`
+### Listener credentials - `listener.credentials()`
 
 ```ts
-const issued = await listener.apiKeys().create();
+const issued = await listener.credentials().create();
 console.log(issued.username, issued.secret); // the secret is returned once
 
-for await (const key of await listener.apiKeys().list()) {
+for await (const key of await listener.credentials().list()) {
   await key.delete();
 }
 ```
@@ -649,7 +644,7 @@ console.log(endpoint.signingSecret); // returned once
 const rotated = await endpoint.rotateSecret();
 console.log(rotated.signingSecret);
 
-// Authenticate mx.http calls to a third-party API instead of signing them.
+// Authenticate corbie.http calls to a third-party API instead of signing them.
 const withCredential = await endpoint.setCredential({
   header: "X-API-Key", // Authorization is the default
   value: "sk-123", // write-only; never returned
@@ -660,33 +655,9 @@ await withCredential.deleteCredential(); // signed again
 ```
 
 Setting or removing a credential requires `webhook_endpoints.write` and
-`credentials.write`. While a credential is set, `mx.http` calls carry only the
+`credentials.write`. While a credential is set, `corbie.http` calls carry only the
 script's headers and that credential; they are not signed and carry no
-`X-MxRaven-` headers.
-
-### Identity providers - `ws.identityProviders()`
-
-`createOAuth`, `createJwt`, `createSaml`, `createLdap`, `createGoogle`,
-`createAzureAd`, `createGitHub`, `createGitHubEnterpriseServer`,
-`createGitLab`, `createGitLabSelfHosted`, and `createApple` are available
-alongside the OIDC `create`.
-
-```ts
-const provider = await ws.identityProviders().createOAuth({
-  idpRef: "corporate-sso",
-  name: "Corporate SSO",
-  clientId: "client-id",
-  clientSecret: "client-secret",
-  authorizationEndpoint: "https://idp.example.com/authorize",
-  tokenEndpoint: "https://idp.example.com/token",
-  userEndpoint: "https://idp.example.com/userinfo",
-});
-
-await provider.setAutoGrant(true);
-
-const provisioning = await ws.identityProviders().getProvisioning();
-await ws.identityProviders().updateProvisioning({ roles: provisioning.roles });
-```
+`X-Corbie-` headers.
 
 ### Quotas - `ws.quotas()`
 
@@ -711,21 +682,14 @@ await ws.mtaRateLimits().put({
 await ws.mtaRateLimits().delete();
 ```
 
-### Abuse control - `ws.abuseControl()`
+### Deliverability - `ws.deliverability()`
 
-Read-only workspace deliverability state. Operator identities and internal
-evidence are redacted.
+Read-only workspace reputation. Operator identities and internal evidence are
+redacted.
 
 ```ts
-const reputation = await ws.abuseControl().reputation();
+const reputation = await ws.deliverability().reputation();
 console.log(reputation.score, reputation.consecutiveNegativeCount);
-
-const pause = await ws.abuseControl().outboundPause();
-console.log(pause.outboundPaused, pause.source);
-
-for await (const finding of await ws.abuseControl().listDeliverabilityFindings()) {
-  console.log(finding.kind, finding.severity, finding.status);
-}
 ```
 
 ### Governance - `ws.governance()`
@@ -757,16 +721,7 @@ for (const installation of await apps.list()) {
   console.log(installation.displayName, installation.grantedScopes);
 }
 
-// Consent screens preview first, then approve the same request.
-const preview = await apps.deviceAuthorization("ABCD-1234");
-console.log(preview.displayName, preview.requestedScopes);
-
-const installation = await apps.create({
-  appId: preview.appId,
-  grantedScopes: preview.requestedScopes.map((scope) => scope.scope),
-});
-
-await apps.revoke(installation.id);
+await apps.revoke("installation-id");
 ```
 
 ### Mail analytics - `ws.mailAnalytics()`
@@ -775,7 +730,7 @@ Intervals are validated locally: UTC-only, `startAt < endAt`, at most 31 days,
 and aligned to hour or day boundaries.
 
 ```ts
-import { mailAnalyticsDimension, mailAnalyticsMetric } from "@mxraven/admin";
+import { mailAnalyticsDimension, mailAnalyticsMetric } from "@corbie-js/admin";
 
 const series = await ws.mailAnalytics().series({
   startAt: "2026-09-01T00:00:00Z",
@@ -790,13 +745,6 @@ const listenerOverview = await ws.mailAnalytics().listenerOverview({
   endAt: "2026-09-02T00:00:00Z",
   listenerId: listener.id,
 });
-```
-
-### Auth - `admin.auth()`
-
-```ts
-const context = await admin.auth().loginContext("my-workspace");
-console.log(context.workspaceRef, context.displayName);
 ```
 
 ## Low-level request API
@@ -829,7 +777,7 @@ const body = response.body;
 Typed request and response models are exported from the package root. Notable
 groups:
 
-- **Tenancy:** `Tenant`, `TenantStatus`, `TenantProvisioningState`,
+- **Tenancy:** `Tenant`, `TenantStatus`, `TenantHeld`,
   `TenantLoginContext`.
 - **Domains:** `Domain`, `DomainData`, `DomainStatus`, `DnsInstructionRecord`,
   `DnsRecordType`, `DomainListenerGrant`, `CreateDomainRequest`,
@@ -845,7 +793,7 @@ groups:
   `SimulateScriptRevisionRequest`, `SimulationAttachment`, `SimulationFixture`,
   `SimulationHttpStub`, `scriptRevisionStatus`, `scriptIntentKind`,
   `scriptFaultReason`, `scriptDiagnosticSeverity`.
-- **API keys and policy:** `APIKey`, `APIKeyData`, `IssuedAPIKey`,
+- **Listener credentials and policy:** `ListenerCredential`, `ListenerCredentialData`, `IssuedListenerCredential`,
   `SendingDomainPolicy`, `SendingDomainPolicyGrant`,
   `SendingDomainPolicyGrantRequest`, `SendingDomainSubdomainScope`,
   `ReplaceSendingDomainPolicyRequest`.

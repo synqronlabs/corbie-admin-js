@@ -59,7 +59,7 @@ export interface InboundRouteData {
 }
 
 /**
- * Request body for `POST /v2/tenants/{slug}/inbound-routes`.
+ * Request body for `POST /v1/tenants/{slug}/inbound-routes`.
  *
  * @public
  */
@@ -73,7 +73,7 @@ export interface CreateInboundRouteRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/inbound-routes/{id}`.
+ * Request body for `PUT /v1/tenants/{slug}/inbound-routes/{id}`.
  *
  * @public
  */

@@ -32,7 +32,7 @@ describe("SuppressionsClient", () => {
     expect(all[0]?.systemManaged).toBe(false);
     expect(all[0]?.feedbackCount).toBe(2);
     expect(all[0]?.lastFeedbackAt).toBeNull();
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/suppressions");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/suppressions");
     const params = queryOf(stub.calls[0]);
     expect(params.get("q")).toBe("bounce");
     expect(params.get("reason")).toBe("bounce");
@@ -50,7 +50,7 @@ describe("SuppressionsClient", () => {
   it("gets a suppression by encoded address", async () => {
     const stub = createFetchStub(() => ({ status: 200, body: suppressionJson }));
     await makeClient(stub.fetch).workspace("acme").suppressions().get("a+b@example.com");
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/suppressions/a%2Bb%40example.com");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/suppressions/a%2Bb%40example.com");
   });
 
   it("creates a suppression with a snake_case body", async () => {
@@ -76,6 +76,6 @@ describe("SuppressionsClient", () => {
 
     await suppression.reload();
     expect(stub.calls[2]?.method).toBe("GET");
-    expect(pathOf(stub.calls[2])).toBe("/v2/tenants/acme/suppressions/bounce%40example.com");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/suppressions/bounce%40example.com");
   });
 });

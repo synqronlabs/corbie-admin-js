@@ -32,7 +32,7 @@ export class TenantSuppression extends Entity<TenantSuppressionData> {
     return this.data.reason;
   }
 
-  /** Whether mxRaven feedback system manages this suppression. @public */
+  /** Whether Corbie feedback system manages this suppression. @public */
   get systemManaged(): boolean {
     return this.data.systemManaged === true;
   }

@@ -57,11 +57,11 @@ describe("StorageIntegrationsClient", () => {
       .workspace("acme")
       .storageIntegrations()
       .getByRef("archive");
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/storage-integrations/ref/archive");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/storage-integrations/ref/archive");
     expect(integration.id).toBe("s1");
 
     await integration.setActive(false);
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/storage-integrations/s1/active");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/storage-integrations/s1/active");
     expect(stub.calls[1]?.body).toBe('{"is_active":false}');
   });
 });

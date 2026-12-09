@@ -351,7 +351,7 @@ export interface SimulationFixture {
 }
 
 /**
- * The canned response an `mx.http` call receives during a simulation.
+ * The canned response an `corbie.http` call receives during a simulation.
  *
  * The simulator never performs a real request.
  *
@@ -445,7 +445,7 @@ export interface ScriptFault {
 }
 
 /**
- * One `mx.http` call made during a simulation.
+ * One `corbie.http` call made during a simulation.
  *
  * @public
  */
@@ -501,7 +501,7 @@ export interface ScriptSimulationResult {
   readonly log: readonly string[];
   /** The fault that ended the run, when it faulted. */
   readonly fault?: ScriptFault;
-  /** `mx.http` calls, answered from the supplied stubs. */
+  /** `corbie.http` calls, answered from the supplied stubs. */
   readonly httpCalls: readonly ScriptHttpCall[];
   /** The host-call trace. */
   readonly trace: readonly ScriptTraceEntry[];

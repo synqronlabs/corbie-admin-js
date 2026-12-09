@@ -79,7 +79,7 @@ describe("AutoReplyTemplatesClient", () => {
         textBody: "Hello",
         headers: [{ name: "X-Test", value: "1" }],
       });
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/auto-reply-templates");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/auto-reply-templates");
     expect(stub.calls[0]?.body).toBe(
       '{"template_ref":"welcome","display_name":"Welcome","from_address":"noreply@example.com",' +
         '"subject":"Hi","text_body":"Hello","headers":[{"name":"X-Test","value":"1"}]}',
@@ -89,7 +89,7 @@ describe("AutoReplyTemplatesClient", () => {
       .workspace("acme")
       .autoReplyTemplates()
       .getByRef("welcome");
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/auto-reply-templates/ref/welcome");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/auto-reply-templates/ref/welcome");
     expect(byRef.id).toBe("art1");
   });
 
@@ -116,7 +116,7 @@ describe("AutoReplyTemplatesClient", () => {
     );
 
     await template.setActive(true);
-    expect(pathOf(stub.calls[2])).toBe("/v2/tenants/acme/auto-reply-templates/art1/active");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/auto-reply-templates/art1/active");
     expect(stub.calls[2]?.body).toBe('{"is_active":true}');
   });
 
@@ -129,7 +129,7 @@ describe("AutoReplyTemplatesClient", () => {
     const client = makeClient(stub.fetch).workspace("acme").autoReplyTemplates();
 
     const content = await client.getContent("art1");
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/auto-reply-templates/art1/content");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/auto-reply-templates/art1/content");
     expect(content.subject).toBe("Hi");
     expect(content.textBody).toBe("Hello");
     expect(content.htmlBody).toBeNull();
@@ -137,7 +137,7 @@ describe("AutoReplyTemplatesClient", () => {
 
     const template = await client.get("art1");
     const entityContent = await template.getContent();
-    expect(pathOf(stub.calls[2])).toBe("/v2/tenants/acme/auto-reply-templates/art1/content");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/auto-reply-templates/art1/content");
     expect(entityContent.subject).toBe("Hi");
   });
 });

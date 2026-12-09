@@ -1,5 +1,5 @@
 /**
- * Cursor pagination for v2 list endpoints.
+ * Cursor pagination for v1 list endpoints.
  *
  * List responses carry their items in the JSON body and the opaque cursors in
  * the `X-Next-Page-Token`, `X-Previous-Page-Token`, and `X-Last-Page-Token`
@@ -15,7 +15,7 @@
  */
 
 /**
- * One page of a v2 cursor-paginated collection.
+ * One page of a v1 cursor-paginated collection.
  *
  * Pages returned by the SDK can fetch their neighbours, so a manual walk is a
  * one-liner:

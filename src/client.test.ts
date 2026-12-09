@@ -19,13 +19,13 @@ const otherDomainJson =
   '"dkim_verified":true,"dmarc_verified":true,"status":"verified"}';
 
 const problemJson =
-  '{"type":"urn:mxraven:problem:validation_failed","title":"Validation failed",' +
+  '{"type":"urn:corbie:problem:validation_failed","title":"Validation failed",' +
   '"status":422,"code":"validation_failed","detail":"slug is invalid",' +
   '"trace_id":"0123456789abcdef0123456789abcdef",' +
   '"errors":[{"pointer":"/slug","code":"invalid_slug","detail":"bad slug"}]}';
 
 const rateLimitedJson =
-  '{"type":"urn:mxraven:problem:rate_limited","title":"Too Many Requests",' +
+  '{"type":"urn:corbie:problem:rate_limited","title":"Too Many Requests",' +
   '"status":429,"code":"rate_limited","detail":"the tenant operation rate limit was exceeded"}';
 
 function makeClient(fetchImpl: ReturnType<typeof createFetchStub>["fetch"]): AdminClient {
@@ -43,7 +43,7 @@ describe("AdminClient", () => {
 
     expect(stub.calls[0]?.headers.Authorization).toBe("Bearer secret-token");
     expect(stub.calls[0]?.method).toBe("GET");
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/domains");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/domains");
     expect(page.firstPage.items).toHaveLength(1);
     expect(page.firstPage.items[0]?.domainName).toBe("example.com");
     expect(page.firstPage.nextPageToken).toBe("next-token");
@@ -114,11 +114,11 @@ describe("AdminClient", () => {
     expect(error.errors[0]?.code).toBe("invalid_slug");
   });
 
-  it("defaults to the production base URL and v2", () => {
+  it("defaults to the production base URL and v1", () => {
     const client = new AdminClient({ token: "token" });
-    expect(client.baseUrl).toBe("https://api.mxraven.com");
+    expect(client.baseUrl).toBe("https://api.corbie.sh");
     expect(client.baseUrl).toBe(AdminClient.defaultBaseUrl);
-    expect(client.apiVersion).toBe("v2");
+    expect(client.apiVersion).toBe("v1");
     expect(client.apiVersion).toBe(AdminClient.defaultApiVersion);
   });
 
@@ -134,10 +134,10 @@ describe("AdminClient", () => {
     expect(pathOf(stub.calls[0])).toBe("/v3/tenants/acme");
 
     const defaulted = new AdminClient({ baseUrl: BASE, token: "t", fetch: stub.fetch });
-    await defaulted.get("/v2/tenants/acme");
+    await defaulted.get("/v1/tenants/acme");
     await defaulted.get("tenants/acme");
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme");
-    expect(pathOf(stub.calls[2])).toBe("/v2/tenants/acme");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme");
   });
 
   it("encodes query values", async () => {
@@ -153,9 +153,9 @@ describe("AdminClient", () => {
   it("omits the authorization header for a blank token", async () => {
     const stub = createFetchStub(() => ({ status: 200, body: "{}" }));
     const client = new AdminClient({ baseUrl: BASE, fetch: stub.fetch });
-    await client.auth().loginContext("acme");
+    await client.get("/tenants/acme");
     expect(stub.calls[0]?.headers.Authorization).toBeUndefined();
-    expect(pathOf(stub.calls[0])).toBe("/v2/auth/tenants/acme/login-context");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme");
   });
 
   it("rejects an invalid configuration", () => {

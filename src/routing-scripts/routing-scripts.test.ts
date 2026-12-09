@@ -11,7 +11,7 @@ function revisionJson(revision = 1, status = "draft"): string {
   return (
     `{"id":"rev${revision}","listener_id":"l1","revision":${revision},"status":"${status}",` +
     '"publishable":true,"source":"function handle(mail, mx) end",' +
-    `"source_sha256":"${"a".repeat(64)}","schema_version":"mxraven/mail/v1",` +
+    `"source_sha256":"${"a".repeat(64)}","schema_version":"corbie/mail/v1",` +
     `"dependencies":${deps},"diagnostics":[],"created_by":"me",` +
     '"created_at":"2026-01-01T00:00:00Z"}'
   );
@@ -38,7 +38,7 @@ describe("RoutingScriptsClient", () => {
     const stub = createFetchStub(() => ({ status: 200, body: scriptJson }));
     const script = await makeClient(stub.fetch).workspace("acme").routingScripts("l1").get();
 
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/listeners/l1/script");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/listeners/l1/script");
     expect(script.listenerId).toBe("l1");
     expect(script.bodyAccess).toBe(false);
     expect(script.published?.revision).toBe(1);
@@ -52,7 +52,7 @@ describe("RoutingScriptsClient", () => {
       .routingScripts("l1")
       .createRevision("function handle(mail, mx) end");
 
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/listeners/l1/script/revisions");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/listeners/l1/script/revisions");
     expect(stub.calls[0]?.method).toBe("POST");
     expect(stub.calls[0]?.body).toBe('{"source":"function handle(mail, mx) end"}');
     expect(revision.status).toBe("draft");
@@ -86,13 +86,13 @@ describe("RoutingScriptsClient", () => {
     const scripts = makeClient(stub.fetch).workspace("acme").routingScripts("l1");
 
     const page = await scripts.listRevisions({ pageSize: 10 });
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/listeners/l1/script/revisions");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/listeners/l1/script/revisions");
     expect(queryOf(stub.calls[0]).get("page_size")).toBe("10");
     expect(page.firstPage.nextPageToken).toBe("next");
     expect(page.firstPage.items.map((r) => r.revision)).toEqual([1]);
 
     const revision = await scripts.getRevision(2);
-    expect(pathOf(stub.calls.at(-1))).toBe("/v2/tenants/acme/listeners/l1/script/revisions/2");
+    expect(pathOf(stub.calls.at(-1))).toBe("/v1/tenants/acme/listeners/l1/script/revisions/2");
     expect(revision.status).toBe("published");
   });
 
@@ -115,7 +115,7 @@ describe("RoutingScriptsClient", () => {
       recipientSets: { "VIP Set": ["vip@example.com"] },
     });
 
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/listeners/l1/script/revisions/1/simulate");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/listeners/l1/script/revisions/1/simulate");
     expect(stub.calls[0]?.method).toBe("POST");
     expect(JSON.parse(stub.calls[0]?.body ?? "{}")).toEqual({
       fixture: {
@@ -162,7 +162,7 @@ describe("RoutingScriptsClient", () => {
 
     const script = await scripts.delete();
     expect(stub.calls[0]?.method).toBe("DELETE");
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/listeners/l1/script");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/listeners/l1/script");
     expect(script.published).toBeUndefined();
   });
 
@@ -182,19 +182,19 @@ describe("RoutingScriptsClient", () => {
     const scripts = makeClient(stub.fetch).workspace("acme").routingScripts("l1");
 
     await scripts.publish(1);
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/listeners/l1/script/revisions/1/publish");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/listeners/l1/script/revisions/1/publish");
     expect(stub.calls[0]?.method).toBe("POST");
 
     await scripts.rollback(1);
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/listeners/l1/script/rollback");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/listeners/l1/script/rollback");
     expect(stub.calls[1]?.body).toBe('{"revision":1}');
 
     const exported = await scripts.export();
-    expect(pathOf(stub.calls[2])).toBe("/v2/tenants/acme/listeners/l1/script/export");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/listeners/l1/script/export");
     expect(exported.revision).toBe(1);
 
     const updated = await scripts.setBodyAccess(true);
-    expect(pathOf(stub.calls[3])).toBe("/v2/tenants/acme/listeners/l1/script/body-access");
+    expect(pathOf(stub.calls[3])).toBe("/v1/tenants/acme/listeners/l1/script/body-access");
     expect(stub.calls[3]?.method).toBe("PUT");
     expect(stub.calls[3]?.body).toBe('{"enabled":true}');
     expect(updated.bodyAccess).toBe(true);

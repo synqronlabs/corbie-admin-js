@@ -1,24 +1,24 @@
 {
-  "name": "@mxraven/admin",
+  "name": "@corbie-js/admin",
   "version": "3.0.0",
-  "description": "TypeScript SDK for the mxRaven control-plane admin API: domains, listeners, suppressions, webhooks, analytics, and more.",
+  "description": "TypeScript SDK for the Corbie control-plane admin API: domains, listeners, suppressions, webhooks, analytics, and more.",
   "keywords": [
     "admin",
     "control-plane",
+    "corbie",
     "email",
-    "mxraven",
     "sdk",
     "typescript"
   ],
-  "homepage": "https://github.com/synqronlabs/mxraven-admin-js",
+  "homepage": "https://github.com/synqronlabs/corbie-admin-js",
   "bugs": {
-    "url": "https://github.com/synqronlabs/mxraven-admin-js/issues"
+    "url": "https://github.com/synqronlabs/corbie-admin-js/issues"
   },
   "license": "Apache-2.0",
   "author": "SynqronLabs Private Limited",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/synqronlabs/mxraven-admin-js.git"
+    "url": "git+https://github.com/synqronlabs/corbie-admin-js.git"
   },
   "files": [
     "dist",
