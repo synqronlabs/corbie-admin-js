@@ -22,7 +22,7 @@ describe("RecipientSetsClient", () => {
     const all = await paged.toArray();
     expect(all[0]).toBeInstanceOf(RecipientSet);
     expect(all[0]?.setRef).toBe("vip");
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/recipient-sets");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/recipient-sets");
   });
 
   it("validates the set reference before sending", async () => {
@@ -44,7 +44,7 @@ describe("RecipientSetsClient", () => {
     expect(stub.calls[0]?.body).toBe('{"set_ref":"vip","display_name":"VIP"}');
 
     await makeClient(stub.fetch).workspace("acme").recipientSets().getByRef("vip");
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/recipient-sets/vip");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/recipient-sets/vip");
   });
 
   it("updates the entity with explicit nulls", async () => {
@@ -63,7 +63,7 @@ describe("RecipientSetMembersClient", () => {
     const client = set.members();
 
     await client.add("a@b.com");
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/recipient-sets/vip/members");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/recipient-sets/vip/members");
     expect(stub.calls[1]?.body).toBe('{"email_address":"a@b.com"}');
 
     await expect(client.add("not-an-email")).rejects.toThrow("valid email address");
@@ -76,11 +76,11 @@ describe("RecipientSetMembersClient", () => {
 
     const result = await client.batchAdd(["a@b.com", "c@d.com"]);
     expect(result.added).toBe(1);
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/recipient-sets/vip/members:batch-add");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/recipient-sets/vip/members:batch-add");
     expect(stub.calls[1]?.body).toBe('{"email_addresses":["a@b.com","c@d.com"]}');
 
     await client.batchDelete(["a@b.com"]);
-    expect(pathOf(stub.calls[2])).toBe("/v2/tenants/acme/recipient-sets/vip/members:batch-delete");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/recipient-sets/vip/members:batch-delete");
 
     await expect(client.batchAdd([])).rejects.toThrow("must not be empty");
   });

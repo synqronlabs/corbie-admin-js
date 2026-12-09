@@ -1,8 +1,7 @@
 /**
- * The mxRaven control-plane admin client.
+ * The Corbie control-plane admin client.
  */
 
-import { AuthClient } from "./auth/client.js";
 import { apiExceptionFrom } from "./errors.js";
 import { paginate } from "./internal/paginate.js";
 import { fromWire, toWire } from "./internal/serde.js";
@@ -31,11 +30,11 @@ type FetchResponse = Awaited<ReturnType<FetchLike>>;
  * @public
  */
 export interface AdminClientOptions {
-  /** The control-plane base URL. Defaults to `https://api.mxraven.com`. */
+  /** The control-plane base URL. Defaults to `https://api.corbie.sh`. */
   readonly baseUrl?: string;
   /** A ZITADEL-issued bearer access token. Omit for public operations only. */
   readonly token?: string;
-  /** The API version prefix applied to every request path. Defaults to `v2`. */
+  /** The API version prefix applied to every request path. Defaults to `v1`. */
   readonly apiVersion?: string;
   /** Client-wide rate-limit behaviour. Defaults to {@link defaultRateLimitConfig}. */
   readonly rateLimit?: RateLimitConfig;
@@ -177,7 +176,7 @@ function parseJson(text: string): unknown {
 }
 
 /**
- * Client for the mxRaven control-plane v2 REST API.
+ * Client for the Corbie control-plane v1 REST API.
  *
  * Construct one with a ZITADEL-issued bearer access token, then reach resource
  * families through a {@link Workspace}. Public operations, such as the tenant
@@ -188,7 +187,7 @@ function parseJson(text: string): unknown {
  *
  * @example
  * ```ts
- * const admin = new AdminClient({ token: process.env.MXRAVEN_TOKEN });
+ * const admin = new AdminClient({ token: process.env.CORBIE_TOKEN });
  * for await (const domain of admin.workspace("my-workspace").domains().list()) {
  *   console.log(domain.domainName, domain.status);
  * }
@@ -197,11 +196,11 @@ function parseJson(text: string): unknown {
  * @public
  */
 export class AdminClient {
-  /** The default mxRaven control-plane base URL. */
-  static readonly defaultBaseUrl = "https://api.mxraven.com";
+  /** The default Corbie control-plane base URL. */
+  static readonly defaultBaseUrl = "https://api.corbie.sh";
 
   /** The default control-plane API version prefix. */
-  static readonly defaultApiVersion = "v2";
+  static readonly defaultApiVersion = "v1";
 
   /** The control-plane base URL, without a trailing slash. */
   readonly baseUrl: string;
@@ -260,17 +259,6 @@ export class AdminClient {
    */
   workspace(tenantSlug: string): Workspace {
     return new Workspace({ client: this, slug: tenantSlug });
-  }
-
-  /**
-   * The public tenant-context family. Works with a blank token.
-   *
-   * @returns A client for the public authentication family.
-   *
-   * @public
-   */
-  auth(): AuthClient {
-    return new AuthClient({ client: this });
   }
 
   /**

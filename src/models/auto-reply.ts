@@ -128,7 +128,7 @@ export interface AutoReplyTemplateContent {
 }
 
 /**
- * Request body for `POST /v2/tenants/{slug}/auto-reply-templates`.
+ * Request body for `POST /v1/tenants/{slug}/auto-reply-templates`.
  *
  * @public
  */
@@ -150,7 +150,7 @@ export interface CreateAutoReplyTemplateRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/auto-reply-templates/{id}`.
+ * Request body for `PUT /v1/tenants/{slug}/auto-reply-templates/{id}`.
  *
  * All fields are always sent; `null` bodies clear the stored value.
  *
@@ -172,7 +172,7 @@ export interface UpdateAutoReplyTemplateRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/auto-reply-templates/{id}/active`.
+ * Request body for `PUT /v1/tenants/{slug}/auto-reply-templates/{id}/active`.
  *
  * @public
  */

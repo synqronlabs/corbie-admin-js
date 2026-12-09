@@ -21,7 +21,7 @@ describe("QuotasClient", () => {
     const stub = createFetchStub(() => ({ status: 200, body: quotaJson }));
     const quota = await makeClient(stub.fetch).workspace("acme").quotas().get();
 
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/quotas");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/quotas");
     expect(quota.effective.profileId).toBe("g1");
     expect(quota.usage.domains).toBe(1);
     expect(quota.overLimit).toEqual({ max_domains: false, max_mta_listeners: true });

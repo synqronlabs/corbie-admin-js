@@ -141,7 +141,7 @@ export class RoutingScriptsClient {
   /**
    * Runs a revision against a synthesized fixture in the production sandbox.
    *
-   * `mx.http` calls answer from the supplied stubs instead of making real
+   * `corbie.http` calls answer from the supplied stubs instead of making real
    * requests, and recipient sets come from the request. Nothing is delivered or
    * stored.
    *

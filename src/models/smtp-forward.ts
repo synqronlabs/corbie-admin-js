@@ -121,7 +121,7 @@ export interface SmtpForwardDestinationConfirmation {
 }
 
 /**
- * Request body for `POST /v2/tenants/{slug}/smtp-forward-destinations`.
+ * Request body for `POST /v1/tenants/{slug}/smtp-forward-destinations`.
  *
  * @public
  */
@@ -136,7 +136,7 @@ export interface CreateSmtpForwardDestinationRequest {
 
 /**
  * Request body for the public
- * `POST /v2/smtp-forward-destination-verifications/confirm`.
+ * `POST /v1/smtp-forward-destination-verifications/confirm`.
  *
  * @public
  */

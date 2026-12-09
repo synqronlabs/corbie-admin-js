@@ -2,16 +2,16 @@
  * Creates and manages listeners, and reaches the child clients that hang off a
  * listener.
  *
- * Set MXRAVEN_TOKEN and MXRAVEN_WORKSPACE below, then run:
+ * Set CORBIE_TOKEN and CORBIE_WORKSPACE below, then run:
  *   node examples/manage-listeners.ts
  */
-import { AdminClient } from "@mxraven/admin";
+import { AdminClient } from "@corbie-js/admin";
 
-const MXRAVEN_TOKEN = "your-access-token";
-const MXRAVEN_WORKSPACE = "my-workspace";
+const CORBIE_TOKEN = "your-access-token";
+const CORBIE_WORKSPACE = "my-workspace";
 
-const client = new AdminClient({ token: MXRAVEN_TOKEN });
-const ws = client.workspace(MXRAVEN_WORKSPACE);
+const client = new AdminClient({ token: CORBIE_TOKEN });
+const ws = client.workspace(CORBIE_WORKSPACE);
 
 const listener = await ws.listeners().create({
   displayName: "Outbound transactional",
@@ -35,7 +35,7 @@ if (draft.publishable) {
   await script.publish(draft.revision);
 }
 
-for await (const key of await listener.apiKeys().list()) {
+for await (const key of await listener.credentials().list()) {
   console.log(`key ${key.id} ${key.username}`);
 }
 

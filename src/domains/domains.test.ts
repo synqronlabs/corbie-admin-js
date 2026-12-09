@@ -37,17 +37,17 @@ describe("DomainsClient", () => {
     expect(domain.status).toBe(domainStatus.pending);
     expect(domain.requiredCustomerRecords).toHaveLength(1);
     expect(domain.requiredCustomerRecords[0]?.type).toBe("TXT");
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/domains");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/domains");
     expect(stub.calls[0]?.body).toContain('"dmarc_report_address":"dmarc@example.com"');
   });
 
   it("gets a domain by id and rebinds operations to the id path", async () => {
     const stub = createFetchStub(() => ({ status: 200, body: domainJson }));
     const domain = await makeClient(stub.fetch).workspace("acme").domains().get("d1");
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/domains/d1");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/domains/d1");
 
     await domain.reload();
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/domains/d1");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/domains/d1");
 
     await domain.replace("dmarc@example.com");
     expect(stub.calls[2]?.method).toBe("PUT");
@@ -64,7 +64,7 @@ describe("DomainsClient", () => {
     const grants = await domain.listenerGrants();
     const list = await grants.toArray();
 
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/domains/d1/listener-grants");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/domains/d1/listener-grants");
     expect(list).toHaveLength(1);
     expect(list[0]?.listenerType).toBe("submission");
     expect(list[0]?.subdomainScope).toBe("exact");
@@ -80,7 +80,7 @@ describe("DomainsClient", () => {
     expect(domain.isDeleted).toBe(true);
     await expect(domain.delete()).resolves.toBe(true);
     expect(stub.calls.filter((call) => call.method === "DELETE")).toHaveLength(1);
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/domains/d1");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/domains/d1");
   });
 
   it("builds typed filters from a single options object", async () => {

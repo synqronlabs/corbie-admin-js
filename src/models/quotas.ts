@@ -68,8 +68,8 @@ export interface TenantQuotaUsage {
   readonly domains: number;
   /** Inbound routes in use. */
   readonly inboundRoutes: number;
-  /** API keys in use. */
-  readonly apiKeys: number;
+  /** Listener credentials in use. */
+  readonly listenerCredentials: number;
   /** Routing-script source bytes in use. */
   readonly scriptSourceBytes: number;
   /** SMTP relays in use. */
@@ -80,8 +80,6 @@ export interface TenantQuotaUsage {
   readonly httpEndpoints: number;
   /** Auto-reply templates in use. */
   readonly autoReplyTemplates: number;
-  /** Identity providers in use. */
-  readonly identityProviders: number;
   /** Manual suppressions in use. */
   readonly manualTenantSuppressions: number;
   /** Recipient sets in use. */
@@ -92,8 +90,8 @@ export interface TenantQuotaUsage {
   readonly dedicatedIpLeases: number;
   /** Dedicated IP addresses in use. */
   readonly dedicatedIpAddresses: number;
-  /** Highest API-key usage across listeners. */
-  readonly apiKeysPerListener?: ListenerScopedQuotaUsage;
+  /** Highest listener-credential usage across listeners. */
+  readonly listenerCredentialsPerListener?: ListenerScopedQuotaUsage;
   /** Highest routing-script revision usage across listeners. */
   readonly scriptRevisionsPerListener?: ListenerScopedQuotaUsage;
   /** Highest member usage across recipient sets. */
@@ -124,10 +122,10 @@ export interface EffectiveTenantQuotas {
   readonly maxDomains: number | null;
   /** Maximum inbound routes. */
   readonly maxInboundRoutes: number | null;
-  /** Maximum API keys. */
-  readonly maxApiKeys: number | null;
-  /** Maximum API keys per listener. */
-  readonly maxApiKeysPerListener: number | null;
+  /** Maximum listener credentials. */
+  readonly maxListenerCredentials: number | null;
+  /** Maximum listener credentials per listener. */
+  readonly maxListenerCredentialsPerListener: number | null;
   /** Maximum routing-script source bytes. */
   readonly maxScriptSourceBytes: number | null;
   /** Maximum routing-script revisions per listener. */
@@ -140,8 +138,6 @@ export interface EffectiveTenantQuotas {
   readonly maxHttpEndpoints: number | null;
   /** Maximum auto-reply templates. */
   readonly maxAutoReplyTemplates: number | null;
-  /** Maximum identity providers. */
-  readonly maxIdentityProviders: number | null;
   /** Maximum manual suppressions. */
   readonly maxManualTenantSuppressions: number | null;
   /** Maximum recipient sets. */
@@ -194,28 +190,6 @@ export interface EffectiveTenantQuotas {
   readonly reputationRecoveryQuietPeriodSeconds: number | null;
   /** Reputation recovery successes per point. */
   readonly reputationRecoverySuccessesPerPoint: number | null;
-  /** Whether abuse control is enabled. */
-  readonly abuseControlEnabled: boolean | null;
-  /** Whether abuse auto-pause is enabled. */
-  readonly abuseAutoPauseEnabled: boolean | null;
-  /** Abuse evaluation window, in seconds. */
-  readonly abuseEvaluationWindowSeconds: number | null;
-  /** Abuse minimum egress tasks. */
-  readonly abuseMinEgressTasks: number | null;
-  /** Abuse suppressed-send-rate threshold. */
-  readonly abuseSuppressedSendRateThreshold: number | null;
-  /** Abuse suppression-applied-rate threshold. */
-  readonly abuseSuppressionAppliedRateThreshold: number | null;
-  /** Abuse spam-complaint-rate threshold. */
-  readonly abuseSpamComplaintRateThreshold: number | null;
-  /** Abuse hard-bounce-rate threshold. */
-  readonly abuseHardBounceRateThreshold: number | null;
-  /** Abuse policy-violation-rate threshold. */
-  readonly abusePolicyViolationRateThreshold: number | null;
-  /** Abuse unsubscribe-rate threshold. */
-  readonly abuseUnsubscribeRateThreshold: number | null;
-  /** Abuse low-reputation-score threshold. */
-  readonly abuseLowReputationScoreThreshold: number | null;
 }
 
 /**

@@ -58,16 +58,14 @@ export const tenantSearchResourceType = {
   inboundRoute: "inbound_route",
   /** Listener. */
   listener: "listener",
-  /** API key. */
-  apiKey: "api_key",
+  /** Listener credential. */
+  listenerCredential: "listener_credential",
   /** SMTP relay. */
   smtpRelay: "smtp_relay",
   /** Storage integration. */
   storageIntegration: "storage_integration",
   /** Webhook endpoint. */
   webhookEndpoint: "webhook_endpoint",
-  /** Identity provider. */
-  identityProvider: "identity_provider",
   /** Auto-reply template. */
   autoReplyTemplate: "auto_reply_template",
   /** Recipient set. */
@@ -114,7 +112,7 @@ export interface InboundRoutingOutcome {
   readonly id: string;
   /** The listener that evaluated the message. */
   readonly listenerId: string;
-  /** The mxRaven message reference. */
+  /** The Corbie message reference. */
   readonly messageRef: string;
   /** The zero-based recipient position in the transaction. */
   readonly recipientOrdinal: number;

@@ -5,7 +5,7 @@
 /**
  * Client-wide control-plane rate-limit behaviour.
  *
- * The v2 control plane signals limits with a `429` response and a `Retry-After`
+ * The v1 control plane signals limits with a `429` response and a `Retry-After`
  * header (delta-seconds or an HTTP date). When {@link RateLimitConfig.enabled}
  * is set, the client waits for that delay and transparently retries `GET` and
  * `DELETE` requests up to {@link RateLimitConfig.maxRetries} times before

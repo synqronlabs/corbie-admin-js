@@ -41,7 +41,7 @@ export interface TenantSuppressionData {
   readonly canonicalEmailAddress: string;
   /** Why the address is suppressed, when a reason is recorded. */
   readonly reason?: SuppressionReason;
-  /** Whether mxRaven feedback system manages the suppression. */
+  /** Whether Corbie feedback system manages the suppression. */
   readonly systemManaged?: boolean;
   /** Opaque provenance label such as `one_click_unsubscribe`. */
   readonly source?: string | null;
@@ -56,7 +56,7 @@ export interface TenantSuppressionData {
 }
 
 /**
- * Request body for `POST /v2/tenants/{slug}/suppressions`.
+ * Request body for `POST /v1/tenants/{slug}/suppressions`.
  *
  * @public
  */
@@ -68,7 +68,7 @@ export interface CreateTenantSuppressionRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/suppressions/{email}`.
+ * Request body for `PUT /v1/tenants/{slug}/suppressions/{email}`.
  *
  * @public
  */

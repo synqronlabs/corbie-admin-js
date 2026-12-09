@@ -12,7 +12,7 @@ const mtaJson =
   '{"id":"l2","tenant_id":"t1","display_name":"Inbound","listener_type":"mta",' +
   '"stream_type":"transactional","rspamd_scanning_enabled":true,"script_body_access":true,' +
   '"active_script_revision_id":"r2"}';
-const keyJson = '{"id":"k1","tenant_id":"t1","listener_id":"l1","username":"mxr_tx_abc"}';
+const keyJson = '{"id":"k1","tenant_id":"t1","listener_id":"l1","username":"crb_tx_abc"}';
 const issuedKeyJson = keyJson.replace("}", ',"secret":"s3cr3t"}');
 const policyJson =
   '{"listener_id":"l1","grants":[{"domain_id":"d1","domain_name":"example.com",' +
@@ -90,7 +90,7 @@ describe("ListenersClient", () => {
 
   it("resolves child collection paths", async () => {
     const stub = createFetchStub((request) => {
-      if (request.url.includes("/api-keys")) {
+      if (request.url.includes("/credentials")) {
         return { status: 200, body: `[${keyJson}]` };
       }
       if (request.url.includes("/sending-domain-policy")) {
@@ -104,7 +104,7 @@ describe("ListenersClient", () => {
             '"published":{"id":"r1","listener_id":"l1","revision":1,"status":"published",' +
             '"publishable":true,"source":"return {}\\n","source_sha256":"' +
             "a".repeat(64) +
-            '","schema_version":"mxraven/mail/v1","dependencies":' +
+            '","schema_version":"corbie/mail/v1","dependencies":' +
             '{"forward":[],"relay":[],"storage":[],"endpoint":[],"template":[],"pool":[],"sets":[]},' +
             '"diagnostics":[],"created_by":"me","created_at":"2026-01-01T00:00:00Z"}}',
         };
@@ -112,22 +112,22 @@ describe("ListenersClient", () => {
       return { status: 200, body: listenerJson };
     });
     const listener = await makeClient(stub.fetch).workspace("acme").listeners().get("l1");
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/listeners/l1");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/listeners/l1");
 
     await listener
       .routingScript()
       .get()
       .then((script) => expect(script.published?.revision).toBe(1));
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/listeners/l1/script");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/listeners/l1/script");
 
     await listener
-      .apiKeys()
+      .credentials()
       .list()
       .then((p) => p.toArray());
-    expect(pathOf(stub.calls[2])).toBe("/v2/tenants/acme/listeners/l1/api-keys");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/listeners/l1/credentials");
 
     const policy = await listener.sendingDomainPolicy().get();
-    expect(pathOf(stub.calls[3])).toBe("/v2/tenants/acme/listeners/l1/sending-domain-policy");
+    expect(pathOf(stub.calls[3])).toBe("/v1/tenants/acme/listeners/l1/sending-domain-policy");
     expect(policy.grants[0]?.subdomainScope).toBe("exact");
   });
 
@@ -142,12 +142,12 @@ describe("ListenersClient", () => {
 
     const mta = await makeClient(stub.fetch).workspace("acme").listeners().get("l2");
     await mta.mtaRateLimit().get();
-    expect(pathOf(stub.calls[2])).toBe("/v2/tenants/acme/listeners/l2/mta-rate-limit-override");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/listeners/l2/mta-rate-limit-override");
   });
 
-  it("issues API keys with a one-time secret", async () => {
+  it("issues Listener credentials with a one-time secret", async () => {
     const stub = createFetchStub((request) => {
-      if (request.url.includes("/api-keys")) {
+      if (request.url.includes("/credentials")) {
         return request.method === "POST"
           ? { status: 201, body: issuedKeyJson }
           : { status: 200, body: `[${keyJson}]` };
@@ -156,14 +156,14 @@ describe("ListenersClient", () => {
     });
     const listener = await makeClient(stub.fetch).workspace("acme").listeners().get("l1");
 
-    const issued = await listener.apiKeys().create();
+    const issued = await listener.credentials().create();
     expect(issued.secret).toBe("s3cr3t");
 
     const keys = await listener
-      .apiKeys()
+      .credentials()
       .list()
       .then((p) => p.toArray());
-    expect(keys[0]?.username).toBe("mxr_tx_abc");
+    expect(keys[0]?.username).toBe("crb_tx_abc");
   });
 
   it("replaces the sending-domain policy from a grant array", async () => {
@@ -179,14 +179,14 @@ describe("ListenersClient", () => {
 
   it("reads and updates listener notification settings", async () => {
     const notificationsJson =
-      '{"enabled":true,"subject":"mxraven.client.events","consumer":"listener-l1-events"}';
+      '{"enabled":true,"subject":"corbie.client.events","consumer":"listener-l1-events"}';
     const stub = createFetchStub((request) => {
       if (request.url.includes("/notifications")) {
         return {
           status: 200,
           body:
             request.method === "PUT"
-              ? '{"enabled":false,"subject":"mxraven.client.events","consumer":"listener-l1-events"}'
+              ? '{"enabled":false,"subject":"corbie.client.events","consumer":"listener-l1-events"}'
               : notificationsJson,
         };
       }
@@ -195,9 +195,9 @@ describe("ListenersClient", () => {
     const listener = await makeClient(stub.fetch).workspace("acme").listeners().get("l1");
 
     const setting = await listener.notificationSetting();
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/listeners/l1/notifications");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/listeners/l1/notifications");
     expect(setting.enabled).toBe(true);
-    expect(setting.subject).toBe("mxraven.client.events");
+    expect(setting.subject).toBe("corbie.client.events");
     expect(setting.consumer).toBe("listener-l1-events");
 
     const updated = await listener.updateNotifications(false);

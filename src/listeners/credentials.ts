@@ -1,43 +1,46 @@
 /**
- * Listener API-key collection.
+ * Listener credential collection.
  */
 
 import type { AdminClient, RequestOptions } from "../client.js";
 import { Entity } from "../entity.js";
 import type { ListOptions } from "../list.js";
-import type { APIKeyData, IssuedAPIKey } from "../models/api-keys.js";
+import type {
+  ListenerCredentialData,
+  IssuedListenerCredential,
+} from "../models/listener-credentials.js";
 import type { Paged } from "../pagination.js";
 import { listQuery } from "../query.js";
 
-/** Construction options for an {@link ApiKeysClient}. @public */
-export interface ApiKeysClientOptions {
+/** Construction options for an {@link ListenerCredentialsClient}. @public */
+export interface ListenerCredentialsClientOptions {
   /** The underlying admin client. */
   readonly client: AdminClient;
-  /** The client-relative API-keys path. */
+  /** The client-relative credentials path. */
   readonly path: string;
 }
 
 /**
- * API keys for a single listener.
+ * Credentials for a single listener.
  *
  * @public
  */
-export class ApiKeysClient {
+export class ListenerCredentialsClient {
   readonly #client: AdminClient;
   readonly #path: string;
 
   /**
-   * @param options - The underlying admin client and API-keys path.
+   * @param options - The underlying admin client and credentials path.
    *
    * @public
    */
-  constructor(options: ApiKeysClientOptions) {
+  constructor(options: ListenerCredentialsClientOptions) {
     this.#client = options.client;
     this.#path = options.path;
   }
 
   /**
-   * Lists API keys.
+   * Lists Listener credentials.
    *
    * @param options - Optional pagination and cancellation signal.
    * @returns A lazily paginating collection of keys.
@@ -45,35 +48,40 @@ export class ApiKeysClient {
    *
    * @public
    */
-  async list(options: ListOptions = {}): Promise<Paged<APIKey>> {
-    const paged = await this.#client.paged<APIKeyData>(this.#path, listQuery(options), options);
+  async list(options: ListOptions = {}): Promise<Paged<ListenerCredential>> {
+    const paged = await this.#client.paged<ListenerCredentialData>(
+      this.#path,
+      listQuery(options),
+      options,
+    );
     return paged.map(
-      (data) => new APIKey({ client: this.#client, path: `${this.#path}/${data.id}`, data }),
+      (data) =>
+        new ListenerCredential({ client: this.#client, path: `${this.#path}/${data.id}`, data }),
     );
   }
 
   /**
-   * Issues a new API key.
+   * Issues a new listener credential.
    *
    * The response carries the one-time secret; it cannot be retrieved again and
    * the operation is not idempotent.
    *
    * @param options - Optional cancellation signal.
-   * @returns The issued key, including its secret.
+   * @returns The issued credential, including its secret.
    *
    * @public
    */
-  async create(options?: RequestOptions): Promise<IssuedAPIKey> {
-    return (await this.#client.post(this.#path, undefined, options)).as<IssuedAPIKey>();
+  async create(options?: RequestOptions): Promise<IssuedListenerCredential> {
+    return (await this.#client.post(this.#path, undefined, options)).as<IssuedListenerCredential>();
   }
 }
 
 /**
- * A listener API key. Only deletion is supported.
+ * A listener credential. Only deletion is supported.
  *
  * @public
  */
-export class APIKey extends Entity<APIKeyData> {
+export class ListenerCredential extends Entity<ListenerCredentialData> {
   /** Key identifier. @public */
   get id(): string {
     return this.data.id;
@@ -89,7 +97,7 @@ export class APIKey extends Entity<APIKeyData> {
     return this.data.listenerId;
   }
 
-  /** The API-key username. @public */
+  /** The credential username. @public */
   get username(): string {
     return this.data.username;
   }

@@ -25,7 +25,7 @@ export interface SmtpRelayData {
 }
 
 /**
- * Request body for `POST /v2/tenants/{slug}/smtp-relays`.
+ * Request body for `POST /v1/tenants/{slug}/smtp-relays`.
  *
  * @public
  */
@@ -45,7 +45,7 @@ export interface CreateSmtpRelayRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/smtp-relays/{id}`.
+ * Request body for `PUT /v1/tenants/{slug}/smtp-relays/{id}`.
  *
  * @public
  */

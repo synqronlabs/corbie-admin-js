@@ -35,7 +35,7 @@ describe("GovernanceClient", () => {
     });
     const all = await paged.toArray();
 
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/audit-log");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/audit-log");
     expect(all[0]?.actorKind).toBe("human");
     expect(all[0]?.details).toEqual({ old_status: "pending", http_status: 200 });
     expect(Object.keys(all[0]?.details ?? {})).not.toContain("oldStatus");
@@ -55,7 +55,7 @@ describe("GovernanceClient", () => {
       .governance()
       .listDedicatedIPPools()
       .then((p) => p.toArray());
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/dedicated-ip-pools");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/dedicated-ip-pools");
     expect(pools[0]?.streamType).toBe("transactional");
     expect(pools[0]?.ref).toBe("pool-ref");
   });
@@ -68,7 +68,7 @@ describe("GovernanceClient", () => {
       .listInboundRoutingOutcomes({ listenerId: "l1", pageSize: 25 })
       .then((p) => p.toArray());
 
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/inbound-routing-outcomes");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/inbound-routing-outcomes");
     expect(queryOf(stub.calls[0]).get("listener_id")).toBe("l1");
     expect(queryOf(stub.calls[0]).get("page_size")).toBe("25");
     expect(outcomes[0]?.scriptRevisionId).toBe("rev1");
@@ -83,7 +83,7 @@ describe("GovernanceClient", () => {
       .search({ query: "example.com", types: ["domain", "listener"] })
       .then((p) => p.toArray());
 
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/search");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/search");
     expect(results[0]?.resourceType).toBe("domain");
     expect(queryOf(stub.calls[0]).get("types")).toBe("domain,listener");
   });

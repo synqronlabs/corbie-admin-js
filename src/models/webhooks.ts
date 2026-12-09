@@ -33,7 +33,7 @@ export interface WebhookEndpointData {
   readonly hasSigningSecret: boolean;
   /**
    * The header that carries the endpoint's stored credential on routing-script
-   * `mx.http` calls, or `undefined` when the endpoint has none.
+   * `corbie.http` calls, or `undefined` when the endpoint has none.
    *
    * The credential value is write-only and never returned.
    */
@@ -60,7 +60,7 @@ export interface IssuedWebhookEndpoint extends WebhookEndpointData {
 }
 
 /**
- * Request body for `POST /v2/tenants/{slug}/webhook-endpoints`.
+ * Request body for `POST /v1/tenants/{slug}/webhook-endpoints`.
  *
  * @public
  */
@@ -74,7 +74,7 @@ export interface CreateWebhookEndpointRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/webhook-endpoints/{id}/credential`.
+ * Request body for `PUT /v1/tenants/{slug}/webhook-endpoints/{id}/credential`.
  *
  * The value is stored in Vault and never returned.
  *
@@ -83,7 +83,7 @@ export interface CreateWebhookEndpointRequest {
 export interface SetWebhookEndpointCredentialRequest {
   /**
    * `Authorization` (the default when omitted), or an `X-` header such as
-   * `X-API-Key`. The `X-MxR-` and `X-MxRaven-` prefixes are refused.
+   * `X-API-Key`. The `X-Corbie-` prefix is refused.
    */
   readonly header?: string;
   /** The exact header value, such as `Bearer sk-123`. No line breaks. */
@@ -91,7 +91,7 @@ export interface SetWebhookEndpointCredentialRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/webhook-endpoints/{id}`.
+ * Request body for `PUT /v1/tenants/{slug}/webhook-endpoints/{id}`.
  *
  * @public
  */
@@ -129,8 +129,8 @@ export function validateCredentialRequest(
   if (lower !== "authorization" && !lower.startsWith("x-")) {
     throw new Error("admin: header must be Authorization or an X- header");
   }
-  if (lower.startsWith("x-mxr-") || lower.startsWith("x-mxraven-")) {
-    throw new Error("admin: header must not use mxRaven's reserved prefixes");
+  if (lower.startsWith("x-corbie-")) {
+    throw new Error("admin: header must not use Corbie's reserved prefix");
   }
   return { header, value };
 }

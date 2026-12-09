@@ -58,19 +58,19 @@ describe("WebhookEndpointsClient", () => {
       header: "X-API-Key",
       value: "sk-123",
     });
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/webhook-endpoints/w1/credential");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/webhook-endpoints/w1/credential");
     expect(stub.calls[0]?.method).toBe("PUT");
     expect(stub.calls[0]?.body).toBe('{"header":"X-API-Key","value":"sk-123"}');
     expect(withCredential.credentialHeader).toBe("X-API-Key");
 
     const withoutCredential = await client.deleteCredential("w1");
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/webhook-endpoints/w1/credential");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/webhook-endpoints/w1/credential");
     expect(stub.calls[1]?.method).toBe("DELETE");
     expect(withoutCredential.credentialHeader).toBeUndefined();
 
     const endpoint = await client.get("w1");
     const updated = await endpoint.setCredential({ value: "Bearer sk-456" });
-    expect(pathOf(stub.calls[3])).toBe("/v2/tenants/acme/webhook-endpoints/w1/credential");
+    expect(pathOf(stub.calls[3])).toBe("/v1/tenants/acme/webhook-endpoints/w1/credential");
     expect(stub.calls[3]?.body).toBe('{"header":"Authorization","value":"Bearer sk-456"}');
     expect(updated.credentialHeader).toBe("X-API-Key");
 
@@ -86,8 +86,8 @@ describe("WebhookEndpointsClient", () => {
       client.setCredential("w1", { header: "Authorization", value: "" }),
     ).rejects.toThrow("value is required");
     await expect(
-      client.setCredential("w1", { header: "X-MxRaven-Token", value: "x" }),
-    ).rejects.toThrow("reserved prefixes");
+      client.setCredential("w1", { header: "X-Corbie-Token", value: "x" }),
+    ).rejects.toThrow("reserved prefix");
     await expect(
       client.setCredential("w1", { header: "Content-Type", value: "x" }),
     ).rejects.toThrow("Authorization or an X- header");
@@ -109,10 +109,10 @@ describe("WebhookEndpointsClient", () => {
 
     const rotated = await endpoint.rotateSecret();
     expect(rotated.signingSecret).toBe("whsec_123");
-    expect(pathOf(stub.calls[1])).toBe("/v2/tenants/acme/webhook-endpoints/w1/rotate-secret");
+    expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/webhook-endpoints/w1/rotate-secret");
 
     await endpoint.setActive(false);
-    expect(pathOf(stub.calls[2])).toBe("/v2/tenants/acme/webhook-endpoints/w1/active");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/webhook-endpoints/w1/active");
     expect(stub.calls[2]?.body).toBe('{"is_active":false}');
   });
 });

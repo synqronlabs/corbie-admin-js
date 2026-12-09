@@ -27,7 +27,7 @@ export interface RecipientSetData {
 }
 
 /**
- * Request body for `POST /v2/tenants/{slug}/recipient-sets`.
+ * Request body for `POST /v1/tenants/{slug}/recipient-sets`.
  *
  * @public
  */
@@ -41,7 +41,7 @@ export interface CreateRecipientSetRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/recipient-sets/{set_ref}`.
+ * Request body for `PUT /v1/tenants/{slug}/recipient-sets/{set_ref}`.
  *
  * Both fields are always sent; `null` clears the stored value.
  *

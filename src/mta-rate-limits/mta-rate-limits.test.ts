@@ -32,7 +32,7 @@ describe("MtaRateLimitsClient", () => {
   it("reads the effective override", async () => {
     const stub = createFetchStub(() => ({ status: 200, body: overrideJson }));
     const override = await makeClient(stub.fetch).workspace("acme").mtaRateLimits().get();
-    expect(pathOf(stub.calls[0])).toBe("/v2/tenants/acme/mta-rate-limit-override");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/mta-rate-limit-override");
     expect(override.inherited.messageRatePerMinute).toBe(60);
     expect(override.effectiveSource).toBe("tenant");
   });

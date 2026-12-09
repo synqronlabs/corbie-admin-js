@@ -1,4 +1,4 @@
-# @mxraven/admin
+# @corbie-js/admin
 
 ## 3.0.0
 
@@ -17,7 +17,7 @@
   - Extend simulation fixtures with `bodyHtml` and `attachments` for MTA listeners
     with body access.
   - Add webhook endpoint credentials: `setCredential()` / `deleteCredential()` and
-    `WebhookEndpoint.credentialHeader` for `mx.http` calls to third-party APIs. The
+    `WebhookEndpoint.credentialHeader` for `corbie.http` calls to third-party APIs. The
     credential value is write-only.
   - Remove `terminalActionType`, `terminalActionPayload`, `TerminalActionType`,
     `TerminalActionPayload`, and `UpdateListenerDefaultTerminalActionRequest`;
@@ -44,9 +44,9 @@
     for attempts, `channel`.
   - The removed `rules.delete` scope is no longer part of any flow. Routing scripts
     use `rules.read`, `rules.write`, and `rules.publish`.
-  - Billing and account self-service changes are account-bound (`/v2/account/...`)
+  - Billing and account self-service changes are account-bound (`/v1/account/...`)
     and remain out of scope, alongside platform-operator routes. The SDK covers the
-    tenant-bound `/v2/tenants/{slug}/...` contract, the public auth context, and the
+    tenant-bound `/v1/tenants/{slug}/...` contract, the public auth context, and the
     instance-wide grantable connected-app scope listing.
 
 ## 2.1.0
@@ -56,7 +56,7 @@
 - c2cc2e3: Add listener client notification settings and listener-scoped mail analytics:
 
   - `listener.notificationSetting()` and `listener.updateNotifications(enabled)`
-    for the new `GET`/`PUT /v2/tenants/{slug}/listeners/{id}/notifications`
+    for the new `GET`/`PUT /v1/tenants/{slug}/listeners/{id}/notifications`
     endpoints, with the `ListenerNotificationSetting` and
     `UpdateListenerNotificationsRequest` types.
   - `ws.mailAnalytics().listenerOverview({ startAt, endAt, listenerId })` for the
@@ -67,6 +67,6 @@
 
 ### Patch Changes
 
-- 7a5a1e1: Fix the default base URL: `https://api.mxraven.email` does not resolve. The
-  client now defaults to `https://api.mxraven.com`, the production control-plane
+- 7a5a1e1: Fix the default base URL: `https://api.corbie.email` does not resolve. The
+  client now defaults to `https://api.corbie.sh`, the production control-plane
   host.

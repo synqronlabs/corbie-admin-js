@@ -1,35 +1,36 @@
 /**
- * TypeScript SDK for the mxRaven control-plane admin API.
+ * TypeScript SDK for the Corbie control-plane admin API.
  *
- * The admin SDK manages a workspace end to end: domains, listeners, Lua routing
- * scripts, API keys, suppressions, recipient sets, auto-reply templates,
- * forwarding destinations, inbound routes, relays, storage integrations, webhook
- * endpoints, identity providers, connected applications, quotas, rate limits,
- * abuse control, governance, and mail analytics, plus the public auth login
- * context.
+ * The admin SDK manages a workspace end to end: domains, listeners and listener
+ * credentials, Lua routing scripts, suppressions, recipient sets, auto-reply
+ * templates, forwarding destinations, inbound routes, relays, storage
+ * integrations, webhook endpoints, connected applications, deliverability,
+ * quotas, rate limits, governance, and mail analytics.
  *
  * It is the TypeScript counterpart of the Java SDK at
- * {@link https://github.com/synqronlabs/mxraven-java/tree/main/admin} and
+ * {@link https://github.com/synqronlabs/corbie-java/tree/main/admin} and
  * exposes the same capabilities behind an idiomatic TypeScript API.
  *
  * @packageDocumentation
  */
 
-export { AuthClient } from "./auth/client.js";
-export type { AuthClientOptions } from "./auth/client.js";
 export { AdminClient } from "./client.js";
 export type { AdminClientOptions, FetchLike, QueryValues, RequestOptions } from "./client.js";
 export { DomainsClient } from "./domains/client.js";
 export type { DomainsClientOptions, ListDomainsOptions } from "./domains/client.js";
 export { Domain } from "./domains/entity.js";
+export { DeliverabilityClient } from "./deliverability/client.js";
+export type { DeliverabilityClientOptions } from "./deliverability/client.js";
 export { Entity } from "./entity.js";
+export type { Tenant, TenantHeld, TenantStatus } from "./models/tenant.js";
+export { tenantStatus } from "./models/tenant.js";
 export type { EntityOptions } from "./entity.js";
 export {
   ApiException,
   AuthenticationException,
   BadRequestException,
   ConflictException,
-  MxRavenError,
+  CorbieError,
   NotFoundException,
   PermissionDeniedException,
   RateLimitException,
@@ -98,7 +99,10 @@ export type {
   SimulationHttpStub,
   UpdateListenerScriptBodyAccessRequest,
 } from "./models/routing-scripts.js";
-export type { APIKeyData, IssuedAPIKey } from "./models/api-keys.js";
+export type {
+  ListenerCredentialData,
+  IssuedListenerCredential,
+} from "./models/listener-credentials.js";
 export {
   auditActorKind,
   auditStatus,
@@ -115,15 +119,7 @@ export type {
   TenantResourceSearchResult,
   TenantSearchResourceType,
 } from "./models/governance.js";
-export { AbuseControlClient } from "./abuse-control/client.js";
-export type { AbuseControlClientOptions } from "./abuse-control/client.js";
-export { tenantOutboundPauseSource } from "./models/abuse-control.js";
-export type {
-  TenantAbuseFindingSummary,
-  TenantOutboundPause,
-  TenantOutboundPauseSource,
-  TenantReputation,
-} from "./models/abuse-control.js";
+export type { TenantReputation } from "./models/deliverability.js";
 export { GovernanceClient } from "./governance/client.js";
 export type {
   GovernanceClientOptions,
@@ -201,83 +197,6 @@ export type {
   ListenerOverviewOptions,
   MailAnalyticsClientOptions,
 } from "./mail-analytics/client.js";
-export {
-  azureAdTenantType,
-  identityProviderLifecycleStatus,
-  identityProviderType,
-  idpAutoLinking,
-  samlBinding,
-  samlNameIdFormat,
-  samlSignatureAlgorithm,
-} from "./models/identity.js";
-export type {
-  AzureAdTenantType,
-  CreateTenantAppleIdentityProviderRequest,
-  CreateTenantAzureAdIdentityProviderRequest,
-  CreateTenantGitHubEnterpriseServerIdentityProviderRequest,
-  CreateTenantGitHubIdentityProviderRequest,
-  CreateTenantGitLabIdentityProviderRequest,
-  CreateTenantGitLabSelfHostedIdentityProviderRequest,
-  CreateTenantGoogleIdentityProviderRequest,
-  CreateTenantIdentityProviderRequest,
-  CreateTenantJwtIdentityProviderRequest,
-  CreateTenantLdapIdentityProviderRequest,
-  CreateTenantOAuthIdentityProviderRequest,
-  CreateTenantSamlIdentityProviderRequest,
-  IdentityAccessClaim,
-  IdentityProviderLifecycleStatus,
-  IdentityProviderType,
-  IdentityProvisioning,
-  IdpAutoLinking,
-  LdapAttributes,
-  ProviderOptions,
-  SamlBinding,
-  SamlNameIdFormat,
-  SamlSignatureAlgorithm,
-  TenantIdentityProviderData,
-  UpdateIdentityProviderAutoGrantRequest,
-  UpdateIdentityProvisioningRequest,
-} from "./models/identity.js";
-export { IdentityProvidersClient } from "./identity-providers/client.js";
-export type {
-  IdentityProvidersClientOptions,
-  ListIdentityProvidersOptions,
-} from "./identity-providers/client.js";
-export { TenantIdentityProvider } from "./identity-providers/entity.js";
-export { ApiKeysClient, APIKey } from "./listeners/api-keys.js";
-export type { ApiKeysClientOptions } from "./listeners/api-keys.js";
-export { ListenersClient } from "./listeners/client.js";
-export type { ListenersClientOptions, ListListenersOptions } from "./listeners/client.js";
-export { Listener } from "./listeners/entity.js";
-export { ListenerMtaRateLimitClient } from "./listeners/mta-rate-limit.js";
-export type { ListenerMtaRateLimitClientOptions } from "./listeners/mta-rate-limit.js";
-export { RoutingScriptsClient } from "./routing-scripts/client.js";
-export type { RoutingScriptsClientOptions } from "./routing-scripts/client.js";
-export { SendingDomainPoliciesClient } from "./listeners/sending-domain-policy.js";
-export type { SendingDomainPoliciesClientOptions } from "./listeners/sending-domain-policy.js";
-export { tenantProvisioningState, tenantStatus } from "./models/tenant.js";
-export type {
-  Tenant,
-  TenantLoginContext,
-  TenantProvisioningState,
-  TenantStatus,
-} from "./models/tenant.js";
-export { Page, Paged } from "./pagination.js";
-export type { PageFetcher, PageOptions, PagedOptions } from "./pagination.js";
-export { MIN_SEARCH_LENGTH } from "./query.js";
-export type { ListOptions } from "./list.js";
-export { defaultRateLimitConfig, disabledRateLimitConfig } from "./rate-limit.js";
-export type { RateLimitConfig } from "./rate-limit.js";
-export { Response } from "./response.js";
-export type { ResponseOptions } from "./response.js";
-export { Workspace } from "./workspace.js";
-export type { WorkspaceOptions } from "./workspace.js";
-export { AutoReplyTemplatesClient } from "./auto-reply-templates/client.js";
-export type {
-  AutoReplyTemplatesClientOptions,
-  ListAutoReplyTemplatesOptions,
-} from "./auto-reply-templates/client.js";
-export { AutoReplyTemplate } from "./auto-reply-templates/entity.js";
 export { InboundRoutesClient } from "./inbound-routes/client.js";
 export type {
   InboundRoutesClientOptions,
@@ -360,21 +279,11 @@ export type {
   MtaRateLimitSource,
 } from "./models/mta-rate-limits.js";
 export type {
-  ConnectedAppAuthorizationRequest,
-  ConnectedAppClientKind,
-  ConnectedAppDeviceAuthorization,
   ConnectedAppGrantor,
   ConnectedAppInstallation,
   ConnectedAppInstallationStatus,
-  ConnectedAppScope,
-  ConnectedAppStatus,
-  CreateConnectedAppInstallationRequest,
 } from "./models/connected-apps.js";
-export {
-  connectedAppClientKind,
-  connectedAppInstallationStatus,
-  connectedAppStatus,
-} from "./models/connected-apps.js";
+export { connectedAppInstallationStatus } from "./models/connected-apps.js";
 export { ConnectedAppsClient } from "./connected-apps/client.js";
 export type { ConnectedAppsClientOptions } from "./connected-apps/client.js";
 export type {

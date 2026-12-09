@@ -15,8 +15,8 @@ coverage/
 .env.*
 
 # Reference checkouts (upstream Java SDK and mail TS SDK)
-/mxraven-java/
-/mxraven-js/
+/corbie-java/
+/corbie-js/
 
 # Local credential driver
 driver.ts

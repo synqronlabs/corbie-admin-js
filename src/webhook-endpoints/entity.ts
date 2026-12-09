@@ -161,11 +161,11 @@ export class WebhookEndpoint extends Entity<WebhookEndpointData> {
   }
 
   /**
-   * Stores a credential that `mx.http` calls to this endpoint send as a header.
+   * Stores a credential that `corbie.http` calls to this endpoint send as a header.
    *
    * The value is write-only and never returned. While a credential is set,
    * calls carry only the script's headers and the credential; they are not
-   * signed and carry no `X-MxRaven-` headers.
+   * signed and carry no `X-Corbie-` headers.
    *
    * @param request - The header name and credential value.
    * @param options - Optional cancellation signal.
@@ -191,7 +191,7 @@ export class WebhookEndpoint extends Entity<WebhookEndpointData> {
   }
 
   /**
-   * Removes the stored credential so `mx.http` calls are signed again.
+   * Removes the stored credential so `corbie.http` calls are signed again.
    *
    * The operation is idempotent.
    *

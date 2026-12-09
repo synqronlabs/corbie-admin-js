@@ -1,5 +1,5 @@
 /**
- * Errors raised by the mxRaven control-plane admin API.
+ * Errors raised by the Corbie control-plane admin API.
  *
  * Non-success responses are decoded from the RFC 9457
  * `application/problem+json` body and thrown as an {@link ApiException} (or one
@@ -22,7 +22,7 @@ export interface ProblemError {
 }
 
 /**
- * RFC 9457 Problem Details as returned by the v2 control plane with the
+ * RFC 9457 Problem Details as returned by the v1 control plane with the
  * `application/problem+json` media type.
  *
  * @public
@@ -34,7 +34,7 @@ export interface Problem {
   readonly title?: string;
   /** HTTP status code returned for this occurrence. */
   readonly status?: number;
-  /** Stable machine-readable mxRaven error code; branch on this. */
+  /** Stable machine-readable Corbie error code; branch on this. */
   readonly code?: string;
   /** Safe human-readable detail for this occurrence. */
   readonly detail?: string;
@@ -51,7 +51,7 @@ export interface Problem {
  *
  * @public
  */
-export class MxRavenError extends Error {
+export class CorbieError extends Error {
   /**
    * @param message - The human-readable error message.
    * @param options - Standard error options, including the original cause.
@@ -60,7 +60,7 @@ export class MxRavenError extends Error {
    */
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
-    this.name = "MxRavenError";
+    this.name = "CorbieError";
   }
 }
 
@@ -115,7 +115,7 @@ function buildMessage(
  *
  * @public
  */
-export class ApiException extends MxRavenError {
+export class ApiException extends CorbieError {
   /** The HTTP status code of the response. */
   readonly status: number;
 

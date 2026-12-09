@@ -1,16 +1,16 @@
 /**
  * Creates, reads, updates, and deletes sending domains for a workspace.
  *
- * Set MXRAVEN_TOKEN and MXRAVEN_WORKSPACE below, then run:
+ * Set CORBIE_TOKEN and CORBIE_WORKSPACE below, then run:
  *   node examples/manage-domains.ts
  */
-import { AdminClient } from "@mxraven/admin";
+import { AdminClient } from "@corbie-js/admin";
 
-const MXRAVEN_TOKEN = "your-access-token";
-const MXRAVEN_WORKSPACE = "my-workspace";
+const CORBIE_TOKEN = "your-access-token";
+const CORBIE_WORKSPACE = "my-workspace";
 
-const client = new AdminClient({ token: MXRAVEN_TOKEN });
-const ws = client.workspace(MXRAVEN_WORKSPACE);
+const client = new AdminClient({ token: CORBIE_TOKEN });
+const ws = client.workspace(CORBIE_WORKSPACE);
 
 const domain = await ws.domains().create("example.com");
 const replaced = await domain.replace("dmarc@example.com");

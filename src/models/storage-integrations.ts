@@ -25,7 +25,7 @@ export interface StorageIntegrationData {
 }
 
 /**
- * Request body for `POST /v2/tenants/{slug}/storage-integrations`.
+ * Request body for `POST /v1/tenants/{slug}/storage-integrations`.
  *
  * @public
  */
@@ -49,7 +49,7 @@ export interface CreateStorageIntegrationRequest {
 }
 
 /**
- * Request body for `PUT /v2/tenants/{slug}/storage-integrations/{id}`.
+ * Request body for `PUT /v1/tenants/{slug}/storage-integrations/{id}`.
  *
  * @public
  */

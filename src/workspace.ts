@@ -2,13 +2,12 @@
  * A tenant-bound view of the control plane.
  */
 
-import { AbuseControlClient } from "./abuse-control/client.js";
 import { AutoReplyTemplatesClient } from "./auto-reply-templates/client.js";
 import type { AdminClient, RequestOptions } from "./client.js";
 import { ConnectedAppsClient } from "./connected-apps/client.js";
+import { DeliverabilityClient } from "./deliverability/client.js";
 import { DomainsClient } from "./domains/client.js";
 import { GovernanceClient } from "./governance/client.js";
-import { IdentityProvidersClient } from "./identity-providers/client.js";
 import { InboundRoutesClient } from "./inbound-routes/client.js";
 import { ListenersClient } from "./listeners/client.js";
 import { MailAnalyticsClient } from "./mail-analytics/client.js";
@@ -113,17 +112,6 @@ export class Workspace {
   }
 
   /**
-   * Accesses the identity-provider resource family.
-   *
-   * @returns A client for identity-provider operations in this workspace.
-   *
-   * @public
-   */
-  identityProviders(): IdentityProvidersClient {
-    return new IdentityProvidersClient({ client: this.#client, tenantSlug: this.slug });
-  }
-
-  /**
    * Accesses the connected-application family.
    *
    * @returns A client for connected-application operations in this workspace.
@@ -150,14 +138,14 @@ export class Workspace {
   }
 
   /**
-   * Accesses the workspace reputation, outbound-pause, and abuse-finding family.
+   * Accesses the workspace deliverability family.
    *
-   * @returns A client for abuse-control operations in this workspace.
+   * @returns A client for deliverability operations in this workspace.
    *
    * @public
    */
-  abuseControl(): AbuseControlClient {
-    return new AbuseControlClient({ client: this.#client, tenantSlug: this.slug });
+  deliverability(): DeliverabilityClient {
+    return new DeliverabilityClient({ client: this.#client, tenantSlug: this.slug });
   }
 
   /**
