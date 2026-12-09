@@ -2,6 +2,7 @@
  * A tenant-bound view of the control plane.
  */
 
+import { APITokensClient } from "./api-tokens/client.js";
 import { AutoReplyTemplatesClient } from "./auto-reply-templates/client.js";
 import type { AdminClient, RequestOptions } from "./client.js";
 import { ConnectedAppsClient } from "./connected-apps/client.js";
@@ -11,6 +12,7 @@ import { GovernanceClient } from "./governance/client.js";
 import { InboundRoutesClient } from "./inbound-routes/client.js";
 import { ListenersClient } from "./listeners/client.js";
 import { MailAnalyticsClient } from "./mail-analytics/client.js";
+import { MembersClient } from "./members/client.js";
 import type { Tenant } from "./models/tenant.js";
 import { MtaRateLimitsClient } from "./mta-rate-limits/client.js";
 import { QuotasClient } from "./quotas/client.js";
@@ -65,7 +67,7 @@ export class Workspace {
   }
 
   /**
-   * Fetches this workspace's identity and provisioning state.
+   * Fetches this workspace's identity and hold state.
    *
    * @param options - Optional cancellation signal.
    * @returns The tenant record.
@@ -76,6 +78,28 @@ export class Workspace {
   async tenant(options?: RequestOptions): Promise<Tenant> {
     const path = `/tenants/${encodeURIComponent(this.slug)}`;
     return (await this.#client.get(path, undefined, options)).as<Tenant>();
+  }
+
+  /**
+   * Accesses the member and invite resource family.
+   *
+   * @returns A client for member and invite operations in this workspace.
+   *
+   * @public
+   */
+  members(): MembersClient {
+    return new MembersClient({ client: this.#client, tenantSlug: this.slug });
+  }
+
+  /**
+   * Accesses the API-token resource family.
+   *
+   * @returns A client for API-token operations in this workspace.
+   *
+   * @public
+   */
+  apiTokens(): APITokensClient {
+    return new APITokensClient({ client: this.#client, tenantSlug: this.slug });
   }
 
   /**

@@ -8,10 +8,11 @@
 
 A TypeScript SDK for the Corbie **control-plane admin API**. It manages a
 workspace end to end over the same `/v1` REST surface the customer dashboard
-uses: domains, listeners and listener credentials, routing scripts, suppressions,
-recipient sets, auto-reply templates, forwarding destinations, inbound routes,
-relays, storage integrations, webhook endpoints, connected applications,
-deliverability, quotas, rate limits, governance, and mail analytics.
+uses: members and invites, API tokens, domains, listeners and listener
+credentials, routing scripts, suppressions, recipient sets, auto-reply templates,
+forwarding destinations, inbound routes, relays, storage integrations, webhook
+endpoints, connected applications, deliverability, quotas, rate limits,
+governance, and mail analytics.
 
 Full method and model documentation lives in the
 [**API reference**](https://synqronlabs.github.io/corbie-admin-js/).
@@ -160,6 +161,8 @@ exposes every tenant-scoped collection.
 | Owner       | Accessor                     | Manages                                        |
 | ----------- | ---------------------------- | ---------------------------------------------- |
 | `Workspace` | `tenant()`                   | Workspace identity and hold state              |
+| `Workspace` | `members()`                  | Members, roles, and invites                    |
+| `Workspace` | `apiTokens()`                | Workspace API tokens                           |
 | `Workspace` | `domains()`                  | Sending-domain onboarding and DNS verification |
 | `Workspace` | `listeners()`                | Submission and MTA listeners                   |
 | `Workspace` | `routingScripts(listenerId)` | Lua routing scripts and revision history       |
@@ -423,6 +426,31 @@ cancellation.
 ```ts
 const tenant = await ws.tenant();
 console.log(tenant.slug, tenant.status, tenant.held);
+```
+
+### Members - `ws.members()`
+
+```ts
+for await (const member of await ws.members().list()) {
+  console.log(member.displayName, member.role);
+}
+
+const invite = await ws.members().createInvite({
+  email: "new@example.com",
+  role: "operator",
+});
+await ws.members().revokeInvite(invite.id);
+```
+
+### API tokens - `ws.apiTokens()`
+
+```ts
+const issued = await ws.apiTokens().create({
+  name: "CI",
+  scopes: ["domains.read"],
+});
+console.log(issued.token); // shown once
+await ws.apiTokens().revoke(issued.apiToken.id);
 ```
 
 ### Domains - `ws.domains()`
@@ -718,7 +746,7 @@ const hits = await (
 const apps = ws.connectedApps();
 
 for (const installation of await apps.list()) {
-  console.log(installation.displayName, installation.grantedScopes);
+  console.log(installation.appName, installation.scopes);
 }
 
 await apps.revoke("installation-id");
@@ -815,21 +843,15 @@ groups:
 - **Webhooks:** `WebhookEndpoint`, `IssuedWebhookEndpoint`,
   `CreateWebhookEndpointRequest`, `UpdateWebhookEndpointRequest`,
   `SetWebhookEndpointCredentialRequest`.
-- **Identity:** `TenantIdentityProvider`, `IdentityProviderType`,
-  `IdentityProviderLifecycleStatus`, `IdentityProvisioning`,
-  `IdentityAccessClaim`, `ProviderOptions`, `LdapAttributes`, and the
-  `CreateTenant*IdentityProviderRequest` family.
-- **Abuse control:** `TenantReputation`, `TenantOutboundPause`,
-  `TenantOutboundPauseSource`, `TenantAbuseFindingSummary`.
+- **Members and tokens:** `Member`, `MemberRole`, `Invite`, `InviteStatus`,
+  `CreateInviteRequest`, `ReplaceMemberRequest`, `APIToken`,
+  `IssuedAPIToken`, `CreateAPITokenRequest`.
+- **Deliverability:** `TenantReputation`.
 - **Governance:** `AuditLog`, `AuditActorKind`, `AuditStatus`,
   `InboundRoutingOutcome`, `InboundRoutingDisposition`,
   `TenantResourceSearchResult`, `TenantSearchResourceType`,
   `TenantDedicatedIPPool`.
-- **Connected applications:** `ConnectedAppsClient`,
-  `ConnectedAppInstallation`, `ConnectedAppInstallationStatus`,
-  `ConnectedAppScope`, `ConnectedAppGrantor`, `ConnectedAppStatus`,
-  `ConnectedAppClientKind`, `ConnectedAppDeviceAuthorization`,
-  `ConnectedAppAuthorizationRequest`, `CreateConnectedAppInstallationRequest`.
+- **Connected applications:** `ConnectedAppsClient`, `ConnectedAppInstallation`.
 - **Mail analytics:** the `MailAnalytics*` family (metrics, dimensions, buckets,
   breakdowns, series, lifecycle, listener overviews, latency, and task-size
   statistics).

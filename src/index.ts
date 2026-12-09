@@ -1,11 +1,11 @@
 /**
  * TypeScript SDK for the Corbie control-plane admin API.
  *
- * The admin SDK manages a workspace end to end: domains, listeners and listener
- * credentials, Lua routing scripts, suppressions, recipient sets, auto-reply
- * templates, forwarding destinations, inbound routes, relays, storage
- * integrations, webhook endpoints, connected applications, deliverability,
- * quotas, rate limits, governance, and mail analytics.
+ * The admin SDK manages a workspace end to end: members and invites, API tokens,
+ * domains, listeners and listener credentials, Lua routing scripts, suppressions,
+ * recipient sets, auto-reply templates, forwarding destinations, inbound routes,
+ * relays, storage integrations, webhook endpoints, connected applications,
+ * deliverability, quotas, rate limits, governance, and mail analytics.
  *
  * It is the TypeScript counterpart of the Java SDK at
  * {@link https://github.com/synqronlabs/corbie-java/tree/main/admin} and
@@ -16,6 +16,10 @@
 
 export { AdminClient } from "./client.js";
 export type { AdminClientOptions, FetchLike, QueryValues, RequestOptions } from "./client.js";
+export { APITokensClient } from "./api-tokens/client.js";
+export type { APITokensClientOptions } from "./api-tokens/client.js";
+export type { APIToken, CreateAPITokenRequest, IssuedAPIToken } from "./models/api-tokens.js";
+
 export { DomainsClient } from "./domains/client.js";
 export type { DomainsClientOptions, ListDomainsOptions } from "./domains/client.js";
 export { Domain } from "./domains/entity.js";
@@ -188,6 +192,18 @@ export type {
   MailAnalyticsTimePoint,
   MailAnalyticsTimezone,
 } from "./models/mail-analytics.js";
+export { MembersClient } from "./members/client.js";
+export type { MembersClientOptions } from "./members/client.js";
+export { inviteStatus, memberRole } from "./models/members.js";
+export type {
+  CreateInviteRequest,
+  Invite,
+  InviteStatus,
+  Member,
+  MemberRole,
+  ReplaceMemberRequest,
+} from "./models/members.js";
+
 export { MailAnalyticsClient } from "./mail-analytics/client.js";
 export type {
   BreakdownOptions,
@@ -278,12 +294,7 @@ export type {
   MtaRateLimitScope,
   MtaRateLimitSource,
 } from "./models/mta-rate-limits.js";
-export type {
-  ConnectedAppGrantor,
-  ConnectedAppInstallation,
-  ConnectedAppInstallationStatus,
-} from "./models/connected-apps.js";
-export { connectedAppInstallationStatus } from "./models/connected-apps.js";
+export type { ConnectedAppInstallation } from "./models/connected-apps.js";
 export { ConnectedAppsClient } from "./connected-apps/client.js";
 export type { ConnectedAppsClientOptions } from "./connected-apps/client.js";
 export type {
