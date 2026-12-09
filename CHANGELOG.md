@@ -1,5 +1,13 @@
 # @corbie-js/admin
 
+## 5.0.2
+
+### Patch Changes
+
+- dd62f21: Rename the analytics `billable_units` metric and `billable_metric` dimension to
+  Corbie's `usage_units` and `usage_metric`, and expose
+  `MailAnalyticsMetrics.usageUnits`.
+
 ## 5.0.1
 
 ### Patch Changes
