@@ -1,5 +1,12 @@
 # @corbie-js/admin
 
+## 5.0.1
+
+### Patch Changes
+
+- 26e46bc: Address invites at `/tenants/{slug}/invites`, matching the Corbie v1 contract,
+  instead of nesting them under `/members`.
+
 ## 5.0.0
 
 ### Major Changes
