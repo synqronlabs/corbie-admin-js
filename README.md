@@ -1,10 +1,10 @@
 # Corbie Admin SDK (TypeScript)
 
-[![npm](https://img.shields.io/npm/v/@corbie-js/admin?label=NPM&color=007ec6&style=for-the-badge)](https://www.npmjs.com/package/@corbie-js/admin)
+[![NPM](https://img.shields.io/npm/v/@corbie-js/admin?label=NPM&color=007ec6&style=for-the-badge)](https://www.npmjs.com/package/@corbie-js/admin)
 [![CI](https://img.shields.io/github/actions/workflow/status/synqronlabs/corbie-admin-js/ci.yml?branch=main&label=CI&style=for-the-badge)](https://github.com/synqronlabs/corbie-admin-js/actions/workflows/ci.yml)
-[![API reference](https://img.shields.io/badge/DOCS-API%20REFERENCE-007ec6?style=for-the-badge)](https://synqronlabs.github.io/corbie-admin-js/)
-[![license](https://img.shields.io/badge/LICENSE-APACHE%202.0-007ec6?style=for-the-badge)](./LICENSE)
-[![Node.js](https://img.shields.io/node/v/@corbie-js/admin?label=NODE&color=fe7d37&style=for-the-badge)](https://nodejs.org)
+[![DOCS](https://img.shields.io/badge/DOCS-API%20REFERENCE-007ec6?style=for-the-badge)](https://synqronlabs.github.io/corbie-admin-js/)
+[![LICENSE](https://img.shields.io/badge/LICENSE-APACHE%202.0-007ec6?style=for-the-badge)](./LICENSE)
+[![NODE](https://img.shields.io/node/v/@corbie-js/admin?label=NODE&color=fe7d37&style=for-the-badge)](https://nodejs.org)
 
 A TypeScript SDK for the Corbie **control-plane admin API**. It manages a
 workspace end to end over the same `/v1` REST surface the customer dashboard
@@ -17,7 +17,8 @@ governance, and mail analytics.
 Full method and model documentation lives in the
 [**API reference**](https://synqronlabs.github.io/corbie-admin-js/).
 
-> **Status:** early development. The public API is not yet stable.
+> **Status:** stable. The public API follows Semantic Versioning; breaking
+> changes require a new major release.
 
 ## Requirements
 
@@ -87,16 +88,16 @@ if (!created.dkimVerified) {
 
 ## Authentication and client configuration
 
-The control plane authenticates every request with a bearer token (JWT or opaque
-access token) issued by ZITADEL, sent as `Authorization: Bearer <token>`. Some
-public operations work with a blank token.
+The control plane authenticates every request with a bearer token: a dashboard
+session token or a workspace API token. Send it as
+`Authorization: Bearer <token>`.
 
 ```ts
 import { AdminClient, defaultRateLimitConfig } from "@corbie-js/admin";
 
 const admin = new AdminClient({
   baseUrl: "https://api.corbie.sh", // default
-  token, // omit for public operations only
+  token, // dashboard session token or workspace API token
   apiVersion: "v1", // default
   timeoutMs: 60_000, // default
   rateLimit: { ...defaultRateLimitConfig, maxRetries: 5, maxBackoffMs: 120_000 },
@@ -107,7 +108,7 @@ const admin = new AdminClient({
 | Option       | Type              | Default                  | Notes                                   |
 | ------------ | ----------------- | ------------------------ | --------------------------------------- |
 | `baseUrl`    | `string`          | `https://api.corbie.sh`  | Trailing slashes are stripped.          |
-| `token`      | `string`          | `""`                     | Bearer token; blank for public calls.   |
+| `token`      | `string`          | `""`                     | Bearer token for the workspace.         |
 | `apiVersion` | `string`          | `v1`                     | Prefixed to every client-relative path. |
 | `rateLimit`  | `RateLimitConfig` | `defaultRateLimitConfig` | Retry behaviour for `429`.              |
 | `fetch`      | `FetchLike`       | `globalThis.fetch`       | Transport override.                     |
@@ -298,7 +299,7 @@ with a clear message. `pageSize` must be between 1 and 500.
 
 Non-success responses are decoded from the RFC 9457 `application/problem+json`
 body and thrown as an `ApiException` or one of its status-specific subclasses.
-Branch on `code`, which is stable.
+Every SDK error derives from `CorbieError`. Branch on `code`, which is stable.
 
 ```ts
 import { ConflictException, NotFoundException, ValidationException } from "@corbie-js/admin";
@@ -349,19 +350,21 @@ Every exception carries `status`, `code`, `title`, `detail`, `traceId`,
 
 Each listener has at most one published Lua 5.4 routing script. A listener
 without one uses its listener-type default: submission listeners deliver through
-the shared pool, and MTA listeners drop after acceptance. Reach the script from
-`listener.routingScript()` or `ws.routingScripts(listenerId)`.
+the workspace's leased pool for the listener's stream type when one is
+available, otherwise a shared pool; MTA listeners drop after acceptance. Reach
+the script from `listener.routingScript()` or
+`ws.routingScripts(listenerId)`.
 
 ```ts
 const script = listener.routingScript();
 
 // Save a draft. Validation runs immediately; errors do not discard the draft.
 const draft = await script.createRevision(`
-function handle(mail, mx)
+function handle(mail, corbie)
   if mail.from.domain == "billing.example" then
-    return mx.forward:smtp("billing-dest")
+    return corbie.forward:smtp{ ref = "billing-dest" }
   end
-  return mx.deliver:shared()
+  return corbie.deliver:shared()
 end
 `);
 
@@ -388,28 +391,27 @@ const exported = await script.export();
 await script.delete();
 ```
 
-`setBodyAccess(true)` opts an MTA listener's script into `mail.body:text()`, a
-capped text/plain read of the spooled message. Submission listeners cannot
+`setBodyAccess(true)` opts an MTA listener's script into the `mail.body`
+methods (`text()`, `attachments()`, and `links()`). Submission listeners cannot
 enable it. `delete()` is idempotent and keeps the revision history, so a later
 `rollback()` can restore the script.
 
 Simulation fixtures can include `bodyHtml` and `attachments` for MTA listeners
 with body access, in addition to the envelope, headers, and `bodyText`.
 
-Script intents are the replacement for routing-rule actions. Their kinds are
-exposed as `scriptIntentKind.*`, and the sandbox result uses the
+Script intents are the effects a script stages. Their kinds are exposed as
+`scriptIntentKind.*`, and the sandbox result uses the
 `ScriptSimulationResult` family of models. Routing scripts use the `rules.read`,
-`rules.write`, and `rules.publish` scopes; the old `rules.delete` scope no
-longer exists.
+`rules.write`, and `rules.publish` scopes.
 
 ### Notifications
 
-The client notification stream carries no event-type field. The stream subject
-identifies an `accepted`, `attempt`, or `fault` event, and an attempt's `channel`
-identifies the worker (`smtp` or `s3`). MTA routing-script faults are sampled
-(at most one per revision per replica per minute) and carry `suppressed_faults`.
-Listener notification settings are read and updated with
-`listener.notificationSetting()` and `listener.updateNotifications(...)`.
+The notification stream subject identifies an `accepted`, `attempt`, or `fault`
+event, and an attempt's `channel` identifies the worker (`smtp` or `s3`). MTA
+routing-script faults are sampled (at most one per revision per replica per
+minute) and carry `suppressed_faults`. Listener notification settings are read
+and updated with `listener.notificationSetting()` and
+`listener.updateNotifications(...)`.
 
 ---
 
@@ -498,7 +500,7 @@ for await (const mta of await listeners.listMtaListeners()) {
 const script = listener.routingScript();
 
 const draft = await script.createRevision(
-  "function handle(mail, mx)\n  return mx.deliver:shared()\nend\n",
+  "function handle(mail, corbie)\n  return corbie.deliver:shared()\nend\n",
 );
 await script.simulate(draft.revision, { fixture: { rcptTo: ["ops@example.com"] } });
 await script.publish(draft.revision);
@@ -516,13 +518,13 @@ await script.setBodyAccess(true); // MTA listeners only
 const issued = await listener.credentials().create();
 console.log(issued.username, issued.secret); // the secret is returned once
 
-for await (const key of await listener.credentials().list()) {
-  await key.delete();
+for await (const credential of await listener.credentials().list()) {
+  await credential.delete();
 }
 ```
 
-A submission listener's key authenticates SMTP submission; an MTA listener's
-key authenticates the client notification channel.
+A submission listener's credential authenticates SMTP submission; an MTA
+listener's credential authenticates the client notification channel.
 
 ### Sending-domain policy - `listener.sendingDomainPolicy()`
 
@@ -805,8 +807,7 @@ const body = response.body;
 Typed request and response models are exported from the package root. Notable
 groups:
 
-- **Tenancy:** `Tenant`, `TenantStatus`, `TenantHeld`,
-  `TenantLoginContext`.
+- **Tenancy:** `Tenant`, `TenantStatus`, `TenantHeld`.
 - **Domains:** `Domain`, `DomainData`, `DomainStatus`, `DnsInstructionRecord`,
   `DnsRecordType`, `DomainListenerGrant`, `CreateDomainRequest`,
   `ReplaceDomainRequest`.
