@@ -9,15 +9,16 @@ const BASE = "https://api.test";
 
 const domainJson =
   '{"id":"d1","tenant_id":"t1","domain_name":"example.com","verification_token":"tok",' +
-  '"sending_enabled":true,"dkim_active_selector":"mxr1","spf_verified":false,' +
-  '"dkim_verified":false,"dmarc_verified":false,"dmarc_report_address":null,' +
-  '"dns_last_checked_at":null,"status":"pending",' +
-  '"required_customer_records":[{"purpose":"ownership","name":"_mxr.example.com",' +
+  '"sending_enabled":true,"dkim_active_selector":"s1",' +
+  '"dkim_rotated_at":"2026-12-01T00:00:00Z","dkim_rotation_requested_at":null,' +
+  '"spf_verified":false,"dkim_verified":false,"dmarc_verified":false,' +
+  '"dmarc_report_address":null,"dns_last_checked_at":null,"status":"pending",' +
+  '"required_customer_records":[{"purpose":"ownership","name":"_corbie.example.com",' +
   '"type":"TXT","value":"tok","verified":false}]}';
 
 const grantJson =
   '{"listener_id":"l1","listener_display_name":"Outbound","listener_type":"submission",' +
-  '"stream_type":"transactional","domain_status":"verified","subdomain_scope":"exact"}';
+  '"stream_type":"transactional","domain_status":"verified"}';
 
 function makeClient(fetchImpl: ReturnType<typeof createFetchStub>["fetch"]): AdminClient {
   return new AdminClient({ baseUrl: BASE, token: "t", fetch: fetchImpl });
@@ -51,7 +52,50 @@ describe("DomainsClient", () => {
 
     await domain.replace("dmarc@example.com");
     expect(stub.calls[2]?.method).toBe("PUT");
-    expect(stub.calls[2]?.body).toBe('{"dmarc_report_address":"dmarc@example.com"}');
+    expect(stub.calls[2]?.body).toBe(
+      '{"dmarc_report_address":"dmarc@example.com","sending_enabled":true}',
+    );
+
+    await domain.replace(null, false);
+    expect(stub.calls[3]?.body).toBe('{"dmarc_report_address":null,"sending_enabled":false}');
+
+    await domain.replace({ dmarcReportAddress: "dmarc@example.com", sendingEnabled: true });
+    expect(stub.calls[4]?.body).toBe(
+      '{"dmarc_report_address":"dmarc@example.com","sending_enabled":true}',
+    );
+  });
+
+  it("replaces a domain through the collection client", async () => {
+    const stub = createFetchStub(() => ({ status: 200, body: domainJson }));
+    const domain = await makeClient(stub.fetch)
+      .workspace("acme")
+      .domains()
+      .replace("d1", { dmarcReportAddress: null, sendingEnabled: false });
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/domains/d1");
+    expect(stub.calls[0]?.method).toBe("PUT");
+    expect(stub.calls[0]?.body).toBe('{"dmarc_report_address":null,"sending_enabled":false}');
+    expect(domain.id).toBe("d1");
+  });
+
+  it("rotates a domain DKIM key through the client and entity", async () => {
+    const stub = createFetchStub(() => ({
+      status: 202,
+      body: domainJson.replace(
+        '"dkim_rotation_requested_at":null',
+        '"dkim_rotation_requested_at":"2026-12-16T00:00:00Z"',
+      ),
+    }));
+    const domains = makeClient(stub.fetch).workspace("acme").domains();
+    const rotated = await domains.rotateDkimKey("d1");
+    expect(stub.calls[0]?.method).toBe("POST");
+    expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/domains/d1/dkim-rotation");
+    expect(rotated.dkimRotationRequestedAt).toBe("2026-12-16T00:00:00Z");
+
+    const domain = await domains.get("d1");
+    const fromEntity = await domain.rotateDkimKey();
+    expect(stub.calls[2]?.method).toBe("POST");
+    expect(pathOf(stub.calls[2])).toBe("/v1/tenants/acme/domains/d1/dkim-rotation");
+    expect(fromEntity.id).toBe("d1");
   });
 
   it("lists listener grants", async () => {
@@ -67,7 +111,6 @@ describe("DomainsClient", () => {
     expect(pathOf(stub.calls[1])).toBe("/v1/tenants/acme/domains/d1/listener-grants");
     expect(list).toHaveLength(1);
     expect(list[0]?.listenerType).toBe("submission");
-    expect(list[0]?.subdomainScope).toBe("exact");
   });
 
   it("deletes once and is idempotent per instance", async () => {
@@ -119,7 +162,9 @@ describe("Domain entity", () => {
     expect(domain.tenantId).toBe("t1");
     expect(domain.verificationToken).toBe("tok");
     expect(domain.sendingEnabled).toBe(true);
-    expect(domain.dkimActiveSelector).toBe("mxr1");
+    expect(domain.dkimActiveSelector).toBe("s1");
+    expect(domain.dkimRotatedAt).toBe("2026-12-01T00:00:00Z");
+    expect(domain.dkimRotationRequestedAt).toBeNull();
     expect(domain.spfVerified).toBe(false);
     expect(domain.dkimVerified).toBe(false);
     expect(domain.dmarcVerified).toBe(false);

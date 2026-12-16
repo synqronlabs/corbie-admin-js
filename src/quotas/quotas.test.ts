@@ -8,8 +8,11 @@ const quotaJson =
   '{"tenant_id":"t1","tenant_slug":"acme",' +
   '"guardrail_profile":{"id":"g1","profile_ref":"default","display_name":"Default","is_active":true},' +
   '"effective":{"profile_id":"g1","profile_ref":"default","profile_display_name":"Default",' +
-  '"profile_is_active":true,"max_domains":10,"max_subdomains":null},' +
-  '"usage":{"domains":1,"mta_listeners":2},' +
+  '"profile_is_active":true,"max_domains":10,' +
+  '"max_webhook_subscriptions_per_listener":10},' +
+  '"usage":{"domains":1,"mta_listeners":2,' +
+  '"webhook_subscriptions_per_listener":{"usage":1,"listener_id":"l1",' +
+  '"listener_display_name":"Outbound"}},' +
   '"over_limit":{"max_domains":false,"max_mta_listeners":true}}';
 
 function makeClient(fetchImpl: ReturnType<typeof createFetchStub>["fetch"]): AdminClient {
@@ -23,7 +26,9 @@ describe("QuotasClient", () => {
 
     expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/quotas");
     expect(quota.effective.profileId).toBe("g1");
+    expect(quota.effective.maxWebhookSubscriptionsPerListener).toBe(10);
     expect(quota.usage.domains).toBe(1);
+    expect(quota.usage.webhookSubscriptionsPerListener?.usage).toBe(1);
     expect(quota.overLimit).toEqual({ max_domains: false, max_mta_listeners: true });
     expect(Object.keys(quota.overLimit)).not.toContain("maxDomains");
   });

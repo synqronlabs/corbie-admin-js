@@ -25,7 +25,7 @@
   - Add `APITokensClient` for workspace API tokens.
   - Align `ConnectedAppInstallation` with Corbie's `app_name`, `scopes`, and
     `approved_at` wire shape.
-  - Remove the remaining mxRaven-only connected-app approval, scope, and device
+  - Remove the remaining legacy connected-app approval, scope, and device
     preview models.
 
 ## 4.0.0

@@ -107,8 +107,10 @@ export interface UpdateListenerRspamdScanningRequest {
 /**
  * The client notification setting of a listener.
  *
- * When enabled, the listener publishes client notification events on
- * `subject`; clients bind the durable pull `consumer` to read them.
+ * When enabled, the listener publishes client notification events on the
+ * `subject` prefix; clients bind the durable pull `consumer` to read them. A
+ * listener with at least one webhook subscription also publishes events to its
+ * subscribed endpoints.
  *
  * @public
  */

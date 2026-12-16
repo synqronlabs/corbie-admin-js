@@ -4,8 +4,15 @@
  * @packageDocumentation
  */
 
+import type { MaskedCredential } from "./integrations.js";
+
 /**
  * Wire representation of a tenant SMTP relay.
+ *
+ * `host`, `port`, and `username` are returned exactly as the last create or
+ * update wrote them. They are omitted, along with `password`, when the relay
+ * configuration cannot be read now. The relay record itself is still returned
+ * and can be updated or deleted.
  *
  * @public
  */
@@ -22,6 +29,14 @@ export interface SmtpRelayData {
   readonly isActive: boolean;
   /** Whether credentials are stored for the relay. */
   readonly credentialsPresent: boolean;
+  /** Relay hostname, when the stored configuration is readable. */
+  readonly host?: string;
+  /** Relay port, when the stored configuration is readable. */
+  readonly port?: number;
+  /** SMTP username, when the stored configuration is readable. */
+  readonly username?: string;
+  /** Masked password metadata, when the stored configuration is readable. */
+  readonly password?: MaskedCredential;
 }
 
 /**

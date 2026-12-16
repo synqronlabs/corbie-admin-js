@@ -29,7 +29,7 @@ await listener.updateRspamdScanning(true);
 // Child clients scoped to this listener:
 const script = listener.routingScript();
 const draft = await script.createRevision(
-  "function handle(mail, mx)\n  return mx.deliver:shared()\nend\n",
+  "function handle(mail, corbie)\n  return corbie.deliver:shared()\nend\n",
 );
 if (draft.publishable) {
   await script.publish(draft.revision);

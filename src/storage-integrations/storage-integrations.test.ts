@@ -7,7 +7,9 @@ import { StorageIntegration } from "./entity.js";
 const BASE = "https://api.test";
 const integrationJson =
   '{"id":"s1","tenant_id":"t1","storage_ref":"archive","display_name":"Archive",' +
-  '"is_active":true,"credentials_present":true}';
+  '"is_active":true,"credentials_present":true,"bucket_name":"bucket",' +
+  '"region":"us-east-1","endpoint_url":"","force_path_style":false,' +
+  '"access_key":"key","secret_key":{"present":true,"length":6}}';
 
 function makeClient(fetchImpl: ReturnType<typeof createFetchStub>["fetch"]): AdminClient {
   return new AdminClient({ baseUrl: BASE, token: "t", fetch: fetchImpl });
@@ -34,6 +36,9 @@ describe("StorageIntegrationsClient", () => {
     await expect(client.create({ ...valid, endpointUrl: "https://x?y" })).rejects.toThrow(
       "query or fragment",
     );
+    await expect(
+      client.create({ ...valid, endpointUrl: "https://user:pass@example.com" }),
+    ).rejects.toThrow("user information");
     await expect(client.create({ ...valid, storageRef: "bad ref" })).rejects.toThrow("storage_ref");
     expect(stub.calls).toHaveLength(0);
   });
@@ -47,8 +52,15 @@ describe("StorageIntegrationsClient", () => {
     expect(created).toBeInstanceOf(StorageIntegration);
     expect(stub.calls[0]?.body).toBe(
       '{"storage_ref":"archive","display_name":"Archive","access_key":"key",' +
-        '"secret_key":"secret","bucket_name":"bucket","region":"us-east-1","endpoint_url":""}',
+        '"secret_key":"secret","bucket_name":"bucket","region":"us-east-1",' +
+        '"endpoint_url":"","force_path_style":false}',
     );
+    expect(created.bucketName).toBe("bucket");
+    expect(created.region).toBe("us-east-1");
+    expect(created.endpointUrl).toBe("");
+    expect(created.forcePathStyle).toBe(false);
+    expect(created.accessKey).toBe("key");
+    expect(created.secretKey).toEqual({ present: true, length: 6 });
   });
 
   it("rebinds getByRef and toggles active state", async () => {

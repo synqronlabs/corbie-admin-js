@@ -1,5 +1,5 @@
 /**
- * Sending-domain scope and policy models.
+ * Sending-domain policy models.
  *
  * @packageDocumentation
  */
@@ -7,29 +7,10 @@
 import type { DomainStatus } from "./domains.js";
 
 /**
- * Subdomain scope of a sending-domain grant.
- *
- * @public
- */
-export const sendingDomainSubdomainScope = {
-  /** Applies to the exact domain only. */
-  exact: "exact",
-  /** Applies to the domain and its subdomains. */
-  includeSubdomains: "include_subdomains",
-} as const;
-
-/**
- * Subdomain scope of a sending-domain grant.
- *
- * @public
- */
-export type SendingDomainSubdomainScope =
-  (typeof sendingDomainSubdomainScope)[keyof typeof sendingDomainSubdomainScope];
-
-/**
  * Wire representation of a sending-domain policy.
  *
- * Runtime sending requires each granted domain to be `verified`.
+ * Runtime sending requires each granted domain to have sending enabled and be
+ * `verified`.
  *
  * @public
  */
@@ -52,8 +33,6 @@ export interface SendingDomainPolicyGrant {
   readonly domainName: string;
   /** The domain lifecycle status. */
   readonly domainStatus: DomainStatus;
-  /** The subdomain scope of the grant. */
-  readonly subdomainScope: SendingDomainSubdomainScope;
 }
 
 /**
@@ -64,8 +43,6 @@ export interface SendingDomainPolicyGrant {
 export interface SendingDomainPolicyGrantRequest {
   /** Granted domain identifier. */
   readonly domainId: string;
-  /** The subdomain scope of the grant. */
-  readonly subdomainScope: SendingDomainSubdomainScope;
 }
 
 /**

@@ -162,6 +162,15 @@ export function validateStorageConfig(input: {
     if (trimmed.includes("?") || trimmed.includes("#")) {
       throw new Error("admin: endpoint_url must not include a query or fragment");
     }
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      throw new Error("admin: endpoint_url must be a valid URL");
+    }
+    if (parsed.username !== "" || parsed.password !== "") {
+      throw new Error("admin: endpoint_url must not include user information");
+    }
   }
 }
 

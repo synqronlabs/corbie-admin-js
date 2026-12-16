@@ -13,14 +13,19 @@ const client = new AdminClient({ token: CORBIE_TOKEN });
 const ws = client.workspace(CORBIE_WORKSPACE);
 
 const domain = await ws.domains().create("example.com");
-const replaced = await domain.replace("dmarc@example.com");
+const replaced = await domain.replace({
+  dmarcReportAddress: "dmarc@example.com",
+  sendingEnabled: true,
+});
+const rotated = await replaced.rotateDkimKey();
+console.log(`dkim=${rotated.dkimActiveSelector} rotatedAt=${rotated.dkimRotatedAt}`);
 
-for await (const grant of await replaced.listenerGrants()) {
-  console.log(`listener=${grant.listenerId} scope=${grant.subdomainScope}`);
+for await (const grant of await rotated.listenerGrants()) {
+  console.log(`listener=${grant.listenerId} status=${grant.domainStatus}`);
 }
 
 for await (const each of await ws.domains().list()) {
   console.log(`${each.domainName} status=${each.status} dkimVerified=${each.dkimVerified}`);
 }
 
-await replaced.delete();
+await rotated.delete();

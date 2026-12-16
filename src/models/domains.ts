@@ -5,7 +5,6 @@
  */
 
 import type { ListenerType, StreamType } from "./listeners.js";
-import type { SendingDomainSubdomainScope } from "./sending-domain.js";
 
 /**
  * Lifecycle status of a tenant domain.
@@ -85,8 +84,6 @@ export interface DomainListenerGrant {
   readonly streamType: StreamType;
   /** The domain lifecycle status. */
   readonly domainStatus: DomainStatus;
-  /** The subdomain scope of the grant. */
-  readonly subdomainScope: SendingDomainSubdomainScope;
 }
 
 /**
@@ -106,10 +103,24 @@ export interface DomainData {
   readonly domainName: string;
   /** DNS ownership verification token. */
   readonly verificationToken: string;
-  /** Whether outbound sending is enabled. */
+  /**
+   * Whether outbound sending is enabled.
+   *
+   * Creating a domain switches sending on; replacing the domain configuration
+   * switches it on or off.
+   */
   readonly sendingEnabled: boolean;
   /** Active DKIM selector. */
   readonly dkimActiveSelector: string;
+  /**
+   * When the active DKIM selector last changed, or when the domain was
+   * onboarded. Scheduled rotation counts from it.
+   */
+  readonly dkimRotatedAt: string;
+  /**
+   * When the DKIM rotation in progress was requested, or `null` when none is.
+   */
+  readonly dkimRotationRequestedAt: string | null;
   /** Whether SPF is verified. */
   readonly spfVerified: boolean;
   /** Whether DKIM is verified. */
@@ -141,12 +152,24 @@ export interface CreateDomainRequest {
 /**
  * Request body for `PUT /v1/tenants/{slug}/domains/{domain_id}`.
  *
- * This is a full replacement of the writable domain configuration; pass `null`
- * for `dmarcReportAddress` to clear it.
+ * This is a full replacement of the writable domain configuration.
  *
  * @public
  */
 export interface ReplaceDomainRequest {
-  /** DMARC report address, or `null` to clear it. */
+  /**
+   * Where DMARC aggregate reports go, or `null` for none.
+   *
+   * Must be `null` when `sendingEnabled` is `false`.
+   */
   readonly dmarcReportAddress: string | null;
+  /**
+   * Whether outbound sending is enabled.
+   *
+   * `false` switches sending off and queues removal of the platform's sending
+   * records and DKIM keys; the domain, its inbound route, and its
+   * sending-domain-policy grants stay. `true` switches sending on again,
+   * generating new DKIM keys and publishing the records as creation does.
+   */
+  readonly sendingEnabled: boolean;
 }

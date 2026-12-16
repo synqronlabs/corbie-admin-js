@@ -9,14 +9,16 @@ const BASE = "https://api.test";
 
 const domainJson =
   '{"id":"d1","tenant_id":"t1","domain_name":"example.com","verification_token":"tok",' +
-  '"sending_enabled":true,"dkim_active_selector":"mxr1","spf_verified":false,' +
-  '"dkim_verified":false,"dmarc_verified":false,"dmarc_report_address":null,' +
-  '"dns_last_checked_at":null,"status":"pending"}';
+  '"sending_enabled":true,"dkim_active_selector":"s1",' +
+  '"dkim_rotated_at":"2026-12-01T00:00:00Z","dkim_rotation_requested_at":null,' +
+  '"spf_verified":false,"dkim_verified":false,"dmarc_verified":false,' +
+  '"dmarc_report_address":null,"dns_last_checked_at":null,"status":"pending"}';
 
 const otherDomainJson =
   '{"id":"d2","tenant_id":"t1","domain_name":"other.example","verification_token":"tok2",' +
-  '"sending_enabled":true,"dkim_active_selector":"mxr1","spf_verified":true,' +
-  '"dkim_verified":true,"dmarc_verified":true,"status":"verified"}';
+  '"sending_enabled":true,"dkim_active_selector":"s1",' +
+  '"dkim_rotated_at":"2026-12-01T00:00:00Z","dkim_rotation_requested_at":null,' +
+  '"spf_verified":true,"dkim_verified":true,"dmarc_verified":true,"status":"verified"}';
 
 const problemJson =
   '{"type":"urn:corbie:problem:validation_failed","title":"Validation failed",' +
@@ -87,7 +89,7 @@ describe("AdminClient", () => {
     await domain.replace(null);
 
     const put = stub.calls.find((call) => call.method === "PUT");
-    expect(put?.body).toBe('{"dmarc_report_address":null}');
+    expect(put?.body).toBe('{"dmarc_report_address":null,"sending_enabled":true}');
   });
 
   it("parses an RFC 9457 problem into a typed exception", async () => {

@@ -11,8 +11,8 @@ workspace end to end over the same `/v1` REST surface the customer dashboard
 uses: members and invites, API tokens, domains, listeners and listener
 credentials, routing scripts, suppressions, recipient sets, auto-reply templates,
 forwarding destinations, inbound routes, relays, storage integrations, webhook
-endpoints, connected applications, deliverability, quotas, rate limits,
-governance, and mail analytics.
+endpoints and subscriptions, connected applications, deliverability, quotas,
+rate limits, governance, and mail analytics.
 
 Full method and model documentation lives in the
 [**API reference**](https://synqronlabs.github.io/corbie-admin-js/).
@@ -80,7 +80,7 @@ for await (const domain of await ws.domains().list()) {
 // Onboard a sending domain and operate on the hydrated entity.
 const created = await ws.domains().create("example.com");
 if (!created.dkimVerified) {
-  await created.replace("dmarc@example.com");
+  await created.replace({ dmarcReportAddress: "dmarc@example.com", sendingEnabled: true });
 }
 ```
 
@@ -159,28 +159,29 @@ const paged = await ws.domains().list({ signal: controller.signal });
 `AdminClient` is the connection. `admin.workspace(slug)` binds a tenant and
 exposes every tenant-scoped collection.
 
-| Owner       | Accessor                     | Manages                                        |
-| ----------- | ---------------------------- | ---------------------------------------------- |
-| `Workspace` | `tenant()`                   | Workspace identity and hold state              |
-| `Workspace` | `members()`                  | Members, roles, and invites                    |
-| `Workspace` | `apiTokens()`                | Workspace API tokens                           |
-| `Workspace` | `domains()`                  | Sending-domain onboarding and DNS verification |
-| `Workspace` | `listeners()`                | Submission and MTA listeners                   |
-| `Workspace` | `routingScripts(listenerId)` | Lua routing scripts and revision history       |
-| `Workspace` | `connectedApps()`            | Connected-application installs                 |
-| `Workspace` | `suppressions()`             | Tenant recipient suppressions                  |
-| `Workspace` | `recipientSets()`            | Reusable recipient collections and members     |
-| `Workspace` | `autoReplyTemplates()`       | Auto-reply templates                           |
-| `Workspace` | `smtpForwardDestinations()`  | Verified SMTP forwarding destinations          |
-| `Workspace` | `inboundRoutes()`            | Recipient-domain routing to MTA listeners      |
-| `Workspace` | `smtpRelays()`               | Tenant SMTP relay integrations                 |
-| `Workspace` | `storageIntegrations()`      | Tenant object-storage integrations             |
-| `Workspace` | `webhookEndpoints()`         | Webhook endpoints and secret rotation          |
-| `Workspace` | `quotas()`                   | Effective tenant quotas and usage              |
-| `Workspace` | `mtaRateLimits()`            | Tenant MTA rate-limit override                 |
-| `Workspace` | `deliverability()`           | Workspace reputation                           |
-| `Workspace` | `governance()`               | Audit log, routing outcomes, IP pools, search  |
-| `Workspace` | `mailAnalytics()`            | Mail activity and delivery aggregates          |
+| Owner       | Accessor                           | Manages                                        |
+| ----------- | ---------------------------------- | ---------------------------------------------- |
+| `Workspace` | `tenant()`                         | Workspace identity and hold state              |
+| `Workspace` | `members()`                        | Members, roles, and invites                    |
+| `Workspace` | `apiTokens()`                      | Workspace API tokens                           |
+| `Workspace` | `domains()`                        | Sending-domain onboarding and DNS verification |
+| `Workspace` | `listeners()`                      | Submission and MTA listeners                   |
+| `Workspace` | `routingScripts(listenerId)`       | Lua routing scripts and revision history       |
+| `Workspace` | `connectedApps()`                  | Connected-application installs                 |
+| `Workspace` | `suppressions()`                   | Tenant recipient suppressions                  |
+| `Workspace` | `recipientSets()`                  | Reusable recipient collections and members     |
+| `Workspace` | `autoReplyTemplates()`             | Auto-reply templates                           |
+| `Workspace` | `smtpForwardDestinations()`        | Verified SMTP forwarding destinations          |
+| `Workspace` | `inboundRoutes()`                  | Recipient-domain routing to MTA listeners      |
+| `Workspace` | `smtpRelays()`                     | Tenant SMTP relay integrations                 |
+| `Workspace` | `storageIntegrations()`            | Tenant object-storage integrations             |
+| `Workspace` | `webhookEndpoints()`               | Webhook endpoints and secret rotation          |
+| `Workspace` | `webhookSubscriptions(listenerId)` | Listener webhook subscriptions                 |
+| `Workspace` | `quotas()`                         | Effective tenant quotas and usage              |
+| `Workspace` | `mtaRateLimits()`                  | Tenant MTA rate-limit override                 |
+| `Workspace` | `deliverability()`                 | Workspace reputation                           |
+| `Workspace` | `governance()`                     | Audit log, routing outcomes, IP pools, search  |
+| `Workspace` | `mailAnalytics()`                  | Mail activity and delivery aggregates          |
 
 A workspace is a lightweight binding; `admin.workspace("a")` and
 `admin.workspace("b")` let you work across tenants from one client.
@@ -200,6 +201,9 @@ signup, account closure, and platform abuse administration. Use those endpoints
 through the low-level request API when a caller already holds the corresponding
 platform-operator or account token.
 
+The control-plane API contract is open source in the
+[Corbie repository](https://github.com/synqronlabs/corbie/tree/main/openapi).
+
 ---
 
 ## Core concepts
@@ -217,7 +221,7 @@ domain.domainName; // delegated data accessor
 domain.data; // raw wire record (DomainData)
 domain.isDeleted; // local bookkeeping
 await domain.reload(); // refresh the snapshot
-await domain.replace("dmarc@example.com");
+await domain.replace({ dmarcReportAddress: "dmarc@example.com", sendingEnabled: true });
 for await (const grant of await domain.listenerGrants()) {
   console.log(grant.listenerDisplayName);
 }
@@ -228,11 +232,11 @@ Every entity exposes three things:
 - **data** - every field of the underlying record, as a `readonly` getter, plus
   `data` for the raw record.
 - **operations** - `reload()`, mutations (`replace`, `update`, `setActive`,
-  `rotateSecret`, `sendVerification`, …), and `delete()`.
+  `rotateSecret`, `rotateDkimKey`, `sendVerification`, …), and `delete()`.
 - **children** - strictly-owned collections and singletons:
   `listener.routingScript()`, `listener.credentials()`,
-  `listener.sendingDomainPolicy()`, `listener.mtaRateLimit()`,
-  `set.members()`, `domain.listenerGrants()`.
+  `listener.webhookSubscriptions()`, `listener.sendingDomainPolicy()`,
+  `listener.mtaRateLimit()`, `set.members()`, `domain.listenerGrants()`.
 
 `delete()` is idempotent per instance; `isDeleted` is local bookkeeping for
 deletes performed through that instance.
@@ -398,6 +402,8 @@ enable it. `delete()` is idempotent and keeps the revision history, so a later
 
 Simulation fixtures can include `bodyHtml` and `attachments` for MTA listeners
 with body access, in addition to the envelope, headers, and `bodyText`.
+`sizeBytes` applies to either listener type and defaults to the headers plus
+`bodyText`.
 
 Script intents are the effects a script stages. Their kinds are exposed as
 `scriptIntentKind.*`, and the sandbox result uses the
@@ -412,6 +418,14 @@ routing-script faults are sampled (at most one per revision per replica per
 minute) and carry `suppressed_faults`. Listener notification settings are read
 and updated with `listener.notificationSetting()` and
 `listener.updateNotifications(...)`.
+
+A listener can also deliver its client notification events to active webhook
+endpoints through webhook subscriptions. Each subscription selects one or more
+of `accepted`, `attempt`, and `fault`, or `["*"]` for every event type. Events
+are published while notifications are enabled or the listener has at least one
+subscription. Deliveries are signed with the endpoint's signing secret, or
+carry its stored credential when one is set. An endpoint with a subscription
+cannot be deactivated or deleted.
 
 ---
 
@@ -465,7 +479,12 @@ for await (const domain of await domains.list({ status: domainStatus.verified })
 }
 
 const domain = await domains.create("example.com", "dmarc@example.com");
-await domain.replace("dmarc@example.com");
+await domain.replace({ dmarcReportAddress: "dmarc@example.com", sendingEnabled: true });
+await domain.replace(null, false); // switch outbound sending off
+await domain.replace({ dmarcReportAddress: "dmarc@example.com", sendingEnabled: true });
+await domain.rotateDkimKey();
+
+console.log(domain.dkimActiveSelector, domain.dkimRotatedAt, domain.dkimRotationRequestedAt);
 
 for await (const grant of await domain.listenerGrants()) {
   console.log(grant.listenerDisplayName);
@@ -529,9 +548,7 @@ listener's credential authenticates the client notification channel.
 ### Sending-domain policy - `listener.sendingDomainPolicy()`
 
 ```ts
-await listener
-  .sendingDomainPolicy()
-  .update([{ domainId: domain.id, subdomainScope: "include_subdomains" }]);
+await listener.sendingDomainPolicy().update([{ domainId: domain.id }]);
 
 const policy = await listener.sendingDomainPolicy().get();
 console.log(policy.grants);
@@ -643,7 +660,7 @@ await ws.smtpRelays().create({
 });
 
 for await (const relay of await ws.smtpRelays().list()) {
-  console.log(relay.relayRef, relay.isActive);
+  console.log(relay.relayRef, relay.isActive, relay.host, relay.port, relay.password?.length);
 }
 ```
 
@@ -657,8 +674,12 @@ await ws.storageIntegrations().create({
   secretKey: "secret",
   bucketName: "bucket",
   region: "us-east-1",
-  endpointUrl: "", // empty selects the AWS default
+  endpointUrl: "", // empty selects the AWS endpoint of the region
+  forcePathStyle: false,
 });
+
+const stored = await ws.storageIntegrations().getByRef("archive");
+console.log(stored.bucketName, stored.region, stored.secretKey?.length);
 ```
 
 ### Webhook endpoints - `ws.webhookEndpoints()`
@@ -688,6 +709,38 @@ Setting or removing a credential requires `webhook_endpoints.write` and
 `credentials.write`. While a credential is set, `corbie.http` calls carry only the
 script's headers and that credential; they are not signed and carry no
 `X-Corbie-` headers.
+
+### Webhook subscriptions - `listener.webhookSubscriptions()`
+
+A listener can deliver its client notification events to multiple active
+webhook endpoints, one subscription per endpoint. Reach the collection from
+`listener.webhookSubscriptions()` or `ws.webhookSubscriptions(listenerId)`.
+
+```ts
+import { webhookEventType } from "@corbie-js/admin";
+
+const subscriptions = listener.webhookSubscriptions();
+
+const subscription = await subscriptions.create({
+  webhookEndpointId: endpoint.id,
+  eventTypes: [webhookEventType.accepted, webhookEventType.attempt],
+});
+
+for await (const each of await subscriptions.list()) {
+  console.log(each.id, each.webhookEndpointId, each.eventTypes);
+}
+
+await subscription.replace([webhookEventType.fault]);
+await subscription.replace({ eventTypes: [webhookEventType.all] }); // every type
+
+await subscription.delete();
+```
+
+Event types are `accepted`, `attempt`, and `fault`, or exactly `["*"]` for
+every current and future type. Deliveries are signed with the endpoint's
+signing secret, or carry the endpoint's stored credential when one is set, and
+the `X-Corbie-Event` header identifies the delivered event type. An endpoint
+cannot be deactivated or deleted while a subscription delivers to it.
 
 ### Quotas - `ws.quotas()`
 
@@ -824,8 +877,7 @@ groups:
   `scriptFaultReason`, `scriptDiagnosticSeverity`.
 - **Listener credentials and policy:** `ListenerCredential`, `ListenerCredentialData`, `IssuedListenerCredential`,
   `SendingDomainPolicy`, `SendingDomainPolicyGrant`,
-  `SendingDomainPolicyGrantRequest`, `SendingDomainSubdomainScope`,
-  `ReplaceSendingDomainPolicyRequest`.
+  `SendingDomainPolicyGrantRequest`, `ReplaceSendingDomainPolicyRequest`.
 - **Suppressions and recipient sets:** `TenantSuppression`, `SuppressionReason`,
   `TenantSuppressionData`, `RecipientSet`, `RecipientSetMember`, `RecipientSetMemberRequest`,
   `RecipientSetMembersBatchRequest`, `RecipientSetBatchResult`,
@@ -840,10 +892,13 @@ groups:
   `SmtpForwardDestinationVerificationMethod`,
   `SmtpForwardDestinationVerificationStatus`, `InboundRoute`,
   `InboundRouteVerificationStatus`, `SmtpRelay`, `StorageIntegration`,
-  `SetIntegrationActiveRequest`.
+  `MaskedCredential`, `SetIntegrationActiveRequest`.
 - **Webhooks:** `WebhookEndpoint`, `IssuedWebhookEndpoint`,
   `CreateWebhookEndpointRequest`, `UpdateWebhookEndpointRequest`,
-  `SetWebhookEndpointCredentialRequest`.
+  `SetWebhookEndpointCredentialRequest`, `WebhookSubscription`,
+  `WebhookSubscriptionData`, `CreateWebhookSubscriptionRequest`,
+  `ReplaceWebhookSubscriptionRequest`, `WebhookEventType`,
+  `WebhookEventTypes`, `webhookEventType`.
 - **Members and tokens:** `Member`, `MemberRole`, `Invite`, `InviteStatus`,
   `CreateInviteRequest`, `ReplaceMemberRequest`, `APIToken`,
   `IssuedAPIToken`, `CreateAPITokenRequest`.

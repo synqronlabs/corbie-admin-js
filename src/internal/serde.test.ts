@@ -7,11 +7,11 @@ describe("serde", () => {
     expect(
       fromWire({
         tenant_id: "t1",
-        required_customer_records: [{ record_type: "TXT", dkim_active_selector: "mxr1" }],
+        required_customer_records: [{ record_type: "TXT", dkim_active_selector: "s1" }],
       }),
     ).toEqual({
       tenantId: "t1",
-      requiredCustomerRecords: [{ recordType: "TXT", dkimActiveSelector: "mxr1" }],
+      requiredCustomerRecords: [{ recordType: "TXT", dkimActiveSelector: "s1" }],
     });
   });
 

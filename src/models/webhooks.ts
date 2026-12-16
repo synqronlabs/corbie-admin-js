@@ -134,3 +134,12 @@ export function validateCredentialRequest(
   }
   return { header, value };
 }
+
+export { webhookEventType } from "./webhook-subscriptions.js";
+export type {
+  CreateWebhookSubscriptionRequest,
+  ReplaceWebhookSubscriptionRequest,
+  WebhookEventType,
+  WebhookEventTypes,
+  WebhookSubscriptionData,
+} from "./webhook-subscriptions.js";

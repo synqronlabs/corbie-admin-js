@@ -64,6 +64,19 @@ describe("SmtpRelaysClient", () => {
     expect(relay.id).toBe("r1");
   });
 
+  it("exposes readable configuration and masked password metadata", async () => {
+    const configuredJson =
+      '{"id":"r1","tenant_id":"t1","relay_ref":"primary","display_name":"Primary",' +
+      '"is_active":true,"credentials_present":true,"host":"smtp.example.com",' +
+      '"port":587,"username":"user","password":{"present":true,"length":6}}';
+    const stub = createFetchStub(() => ({ status: 200, body: configuredJson }));
+    const relay = await makeClient(stub.fetch).workspace("acme").smtpRelays().get("r1");
+    expect(relay.host).toBe("smtp.example.com");
+    expect(relay.port).toBe(587);
+    expect(relay.username).toBe("user");
+    expect(relay.password).toEqual({ present: true, length: 6 });
+  });
+
   it("updates, activates, and deletes the entity", async () => {
     const stub = createFetchStub((request) =>
       request.method === "DELETE" ? { status: 204 } : { status: 200, body: relayJson },
