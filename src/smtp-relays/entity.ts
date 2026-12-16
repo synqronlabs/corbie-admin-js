@@ -5,6 +5,7 @@
 import type { RequestOptions } from "../client.js";
 import { Entity } from "../entity.js";
 import { validateSmtpConnection } from "../internal/validate.js";
+import type { MaskedCredential } from "../models/integrations.js";
 import type { SmtpRelayData, UpdateSmtpRelayRequest } from "../models/smtp-relays.js";
 
 /**
@@ -41,6 +42,32 @@ export class SmtpRelay extends Entity<SmtpRelayData> {
   /** Whether credentials are stored. @public */
   get credentialsPresent(): boolean {
     return this.data.credentialsPresent;
+  }
+
+  /** Relay hostname, when the stored configuration is readable. @public */
+  get host(): string | undefined {
+    return this.data.host;
+  }
+
+  /** Relay port, when the stored configuration is readable. @public */
+  get port(): number | undefined {
+    return this.data.port;
+  }
+
+  /** SMTP username, when the stored configuration is readable. @public */
+  get username(): string | undefined {
+    return this.data.username;
+  }
+
+  /**
+   * Masked password metadata, when the stored configuration is readable.
+   *
+   * The password value itself is never returned.
+   *
+   * @public
+   */
+  get password(): MaskedCredential | undefined {
+    return this.data.password;
   }
 
   /**

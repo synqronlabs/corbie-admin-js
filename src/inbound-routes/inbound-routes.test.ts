@@ -9,7 +9,7 @@ const routeJson =
   '{"id":"r1","tenant_id":"t1","mta_listener_id":"l1","domain_name":"inbound.example",' +
   '"is_verified":false,"verification_status":"pending","txt_verified":false,' +
   '"mx_verified":false,"dns_last_checked_at":null,"verification_token":"tok",' +
-  '"required_customer_records":[{"name":"_mxr.inbound.example","type":"TXT","value":"tok"}]}';
+  '"required_customer_records":[{"name":"_corbie.inbound.example","type":"TXT","value":"tok"}]}';
 
 function makeClient(fetchImpl: ReturnType<typeof createFetchStub>["fetch"]): AdminClient {
   return new AdminClient({ baseUrl: BASE, token: "t", fetch: fetchImpl });

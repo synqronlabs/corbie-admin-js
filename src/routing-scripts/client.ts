@@ -35,7 +35,8 @@ export interface RoutingScriptsClientOptions {
  *
  * Each listener has at most one published revision. A listener without a
  * published script uses its listener-type default: submission listeners deliver
- * through the shared pool, and MTA listeners drop after acceptance.
+ * through the workspace's leased pool for the listener's stream type when one
+ * is available, otherwise a shared pool; MTA listeners drop after acceptance.
  *
  * @public
  */
@@ -70,8 +71,9 @@ export class RoutingScriptsClient {
    * Unpublishes the listener's routing script so it runs the listener-type
    * default again.
    *
-   * Submission listeners deliver through the shared pool, and MTA listeners
-   * drop every message they accept. The published revision becomes superseded
+   * Submission listeners deliver through the workspace's leased pool for the
+   * listener's stream type when one is available, otherwise a shared pool;
+   * MTA listeners drop every message they accept. The published revision becomes superseded
    * and the revision history is kept, so a rollback can restore it. The
    * operation is idempotent: a listener with no published script is returned
    * unchanged.
@@ -110,7 +112,7 @@ export class RoutingScriptsClient {
    * Inspect `publishable` and `diagnostics` to learn whether it can be published
    * and what to fix.
    *
-   * @param source - Lua 5.4 source defining `handle(mail, mx)`.
+   * @param source - Lua 5.4 source defining `handle(mail, corbie)`.
    * @param options - Optional cancellation signal.
    * @returns The saved revision.
    * @throws `Error` When the source is blank or too long.

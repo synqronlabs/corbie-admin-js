@@ -10,7 +10,7 @@ const deps =
 function revisionJson(revision = 1, status = "draft"): string {
   return (
     `{"id":"rev${revision}","listener_id":"l1","revision":${revision},"status":"${status}",` +
-    '"publishable":true,"source":"function handle(mail, mx) end",' +
+    '"publishable":true,"source":"function handle(mail, corbie) end",' +
     `"source_sha256":"${"a".repeat(64)}","schema_version":"corbie/mail/v1",` +
     `"dependencies":${deps},"diagnostics":[],"created_by":"me",` +
     '"created_at":"2026-01-01T00:00:00Z"}'
@@ -22,7 +22,7 @@ const scriptJson =
   revisionJson(1, "published") +
   "}";
 const exportJson =
-  '{"listener_id":"l1","revision":1,"source":"function handle(mail, mx) end",' +
+  '{"listener_id":"l1","revision":1,"source":"function handle(mail, corbie) end",' +
   `"dependencies":${deps}}`;
 const simulationJson =
   '{"revision":1,"terminal":{"kind":"deliver.shared"},"default_applied":false,' +
@@ -50,11 +50,11 @@ describe("RoutingScriptsClient", () => {
     const revision = await makeClient(stub.fetch)
       .workspace("acme")
       .routingScripts("l1")
-      .createRevision("function handle(mail, mx) end");
+      .createRevision("function handle(mail, corbie) end");
 
     expect(pathOf(stub.calls[0])).toBe("/v1/tenants/acme/listeners/l1/script/revisions");
     expect(stub.calls[0]?.method).toBe("POST");
-    expect(stub.calls[0]?.body).toBe('{"source":"function handle(mail, mx) end"}');
+    expect(stub.calls[0]?.body).toBe('{"source":"function handle(mail, corbie) end"}');
     expect(revision.status).toBe("draft");
     expect(revision.publishable).toBe(true);
   });

@@ -154,7 +154,7 @@ export interface ScriptDependencies {
 export interface ScriptDiagnostic {
   /** Whether the finding blocks publication. */
   readonly severity: ScriptDiagnosticSeverity;
-  /** The source line, or `0` when unknown. */
+  /** The source line, or `0` for a whole-script finding. */
   readonly line: number;
   /** The source column, or `0` when only the line is known. */
   readonly column: number;
@@ -212,8 +212,9 @@ export interface ScriptRevision extends ScriptRevisionSummary {
  * A listener's routing script.
  *
  * A listener without a published revision uses its listener-type default:
- * submission listeners deliver through the shared pool, and MTA listeners drop
- * after acceptance.
+ * submission listeners deliver through the workspace's leased pool for the
+ * listener's stream type when one is available, otherwise a shared pool; MTA
+ * listeners drop after acceptance.
  *
  * @public
  */
@@ -234,7 +235,7 @@ export interface ListenerScript {
  * @public
  */
 export interface CreateScriptRevisionRequest {
-  /** Lua 5.4 source defining `handle(mail, mx)`. */
+  /** Lua 5.4 source defining `handle(mail, corbie)`. */
   readonly source: string;
 }
 
@@ -325,7 +326,11 @@ export interface SimulationFixture {
   readonly tlsActive?: boolean;
   /** The EHLO name. */
   readonly ehloName?: string;
-  /** The message size in bytes. */
+  /**
+   * `mail.message.size_bytes`, on either listener type.
+   *
+   * Defaults to the headers plus `bodyText`.
+   */
   readonly sizeBytes?: number;
   /**
    * The text/plain body read by `mail.body:text()`.

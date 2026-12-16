@@ -63,13 +63,11 @@ export type {
   UpdateListenerRequest,
   UpdateListenerRspamdScanningRequest,
 } from "./models/listeners.js";
-export { sendingDomainSubdomainScope } from "./models/sending-domain.js";
 export type {
   ReplaceSendingDomainPolicyRequest,
   SendingDomainPolicy,
   SendingDomainPolicyGrant,
   SendingDomainPolicyGrantRequest,
-  SendingDomainSubdomainScope,
 } from "./models/sending-domain.js";
 export {
   scriptDiagnosticSeverity,
@@ -286,7 +284,7 @@ export { SmtpForwardDestination } from "./smtp-forward-destinations/entity.js";
 export { SuppressionsClient } from "./suppressions/client.js";
 export type { ListSuppressionsOptions, SuppressionsClientOptions } from "./suppressions/client.js";
 export { TenantSuppression } from "./suppressions/entity.js";
-export type { SetIntegrationActiveRequest } from "./models/integrations.js";
+export type { MaskedCredential, SetIntegrationActiveRequest } from "./models/integrations.js";
 export { mtaRateLimitScope, mtaRateLimitSource } from "./models/mta-rate-limits.js";
 export type {
   MTARateLimitOverride,
@@ -322,6 +320,14 @@ export type {
   UpdateWebhookEndpointRequest,
   WebhookEndpointData,
 } from "./models/webhooks.js";
+export { webhookEventType } from "./models/webhook-subscriptions.js";
+export type {
+  CreateWebhookSubscriptionRequest,
+  ReplaceWebhookSubscriptionRequest,
+  WebhookEventType,
+  WebhookEventTypes,
+  WebhookSubscriptionData,
+} from "./models/webhook-subscriptions.js";
 export { MtaRateLimitsClient } from "./mta-rate-limits/client.js";
 export type { MtaRateLimitsClientOptions } from "./mta-rate-limits/client.js";
 export { QuotasClient } from "./quotas/client.js";
@@ -335,3 +341,6 @@ export { StorageIntegration } from "./storage-integrations/entity.js";
 export { WebhookEndpointsClient } from "./webhook-endpoints/client.js";
 export type { WebhookEndpointsClientOptions } from "./webhook-endpoints/client.js";
 export { WebhookEndpoint } from "./webhook-endpoints/entity.js";
+export { WebhookSubscriptionsClient } from "./webhook-subscriptions/client.js";
+export type { WebhookSubscriptionsClientOptions } from "./webhook-subscriptions/client.js";
+export { WebhookSubscription } from "./webhook-subscriptions/entity.js";

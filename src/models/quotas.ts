@@ -94,6 +94,8 @@ export interface TenantQuotaUsage {
   readonly listenerCredentialsPerListener?: ListenerScopedQuotaUsage;
   /** Highest routing-script revision usage across listeners. */
   readonly scriptRevisionsPerListener?: ListenerScopedQuotaUsage;
+  /** Highest webhook-subscription usage across listeners. */
+  readonly webhookSubscriptionsPerListener?: ListenerScopedQuotaUsage;
   /** Highest member usage across recipient sets. */
   readonly recipientSetMembersPerSet?: RecipientSetScopedQuotaUsage;
 }
@@ -130,6 +132,8 @@ export interface EffectiveTenantQuotas {
   readonly maxScriptSourceBytes: number | null;
   /** Maximum routing-script revisions per listener. */
   readonly maxScriptRevisionsPerListener: number | null;
+  /** Maximum webhook subscriptions per listener. */
+  readonly maxWebhookSubscriptionsPerListener: number | null;
   /** Maximum SMTP relays. */
   readonly maxSmtpRelays: number | null;
   /** Maximum storage integrations. */
@@ -168,7 +172,7 @@ export interface EffectiveTenantQuotas {
   readonly mtaBurst: number | null;
   /** MTA maximum concurrency. */
   readonly mtaMaxConcurrency: number | null;
-  /** Whether MTA rspamd scanning is enabled. */
+  /** Whether the workspace may turn on Rspamd scanning for its MTA listeners. */
   readonly mtaRspamdScanningEnabled: boolean | null;
   /** Reputation recovery target score. */
   readonly reputationRecoveryTargetScore: number | null;

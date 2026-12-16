@@ -16,7 +16,7 @@ const keyJson = '{"id":"k1","tenant_id":"t1","listener_id":"l1","username":"crb_
 const issuedKeyJson = keyJson.replace("}", ',"secret":"s3cr3t"}');
 const policyJson =
   '{"listener_id":"l1","grants":[{"domain_id":"d1","domain_name":"example.com",' +
-  '"domain_status":"verified","subdomain_scope":"exact"}]}';
+  '"domain_status":"verified"}]}';
 
 function makeClient(fetchImpl: ReturnType<typeof createFetchStub>["fetch"]): AdminClient {
   return new AdminClient({ baseUrl: BASE, token: "t", fetch: fetchImpl });
@@ -128,7 +128,7 @@ describe("ListenersClient", () => {
 
     const policy = await listener.sendingDomainPolicy().get();
     expect(pathOf(stub.calls[3])).toBe("/v1/tenants/acme/listeners/l1/sending-domain-policy");
-    expect(policy.grants[0]?.subdomainScope).toBe("exact");
+    expect(policy.grants[0]?.domainId).toBe("d1");
   });
 
   it("guards mtaRateLimit to MTA listeners", async () => {
@@ -169,12 +169,8 @@ describe("ListenersClient", () => {
   it("replaces the sending-domain policy from a grant array", async () => {
     const stub = createFetchStub(() => ({ status: 200, body: policyJson }));
     const listener = await makeClient(stub.fetch).workspace("acme").listeners().get("l1");
-    await listener
-      .sendingDomainPolicy()
-      .update([{ domainId: "d1", subdomainScope: "include_subdomains" }]);
-    expect(stub.calls[1]?.body).toBe(
-      '{"grants":[{"domain_id":"d1","subdomain_scope":"include_subdomains"}]}',
-    );
+    await listener.sendingDomainPolicy().update([{ domainId: "d1" }]);
+    expect(stub.calls[1]?.body).toBe('{"grants":[{"domain_id":"d1"}]}');
   });
 
   it("reads and updates listener notification settings", async () => {

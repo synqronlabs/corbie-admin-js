@@ -4,10 +4,15 @@
 
 import type { AdminClient, QueryValues, RequestOptions } from "../client.js";
 import type { ListOptions } from "../list.js";
-import type { CreateDomainRequest, DomainData, DomainStatus } from "../models/domains.js";
+import type {
+  CreateDomainRequest,
+  DomainData,
+  DomainStatus,
+  ReplaceDomainRequest,
+} from "../models/domains.js";
 import type { Paged } from "../pagination.js";
 import { compactQuery, normalizePageSize, normalizeSearch } from "../query.js";
-import { Domain } from "./entity.js";
+import { Domain, resolveReplaceDomainArguments } from "./entity.js";
 
 /** Construction options for a {@link DomainsClient}. @public */
 export interface DomainsClientOptions {
@@ -58,7 +63,8 @@ function domainQuery(options: ListDomainsOptions): QueryValues {
  * Tenant domain collection.
  *
  * Every read and creation returns a hydrated {@link Domain} entity whose
- * operations (`replace`, `delete`, `listenerGrants`) act on that domain.
+ * operations (`replace`, `rotateDkimKey`, `delete`, `listenerGrants`) act on
+ * that domain.
  *
  * @example
  * ```ts
@@ -141,6 +147,96 @@ export class DomainsClient {
     const request: CreateDomainRequest = { domainName, dmarcReportAddress };
     const data = (await this.#client.post(path, request, options)).as<DomainData>();
     return new Domain({ client: this.#client, path: `${path}/${data.id}`, data });
+  }
+
+  /**
+   * Replaces a domain's writable configuration by identifier.
+   *
+   * @param domainId - The domain identifier.
+   * @param request - The full replacement configuration.
+   * @param options - Optional cancellation signal.
+   * @returns The updated domain.
+   * @throws `ConflictException` When switching sending on while cleanup is pending.
+   * @throws `ValidationException` When the request is invalid.
+   *
+   * @public
+   */
+  replace(
+    domainId: string,
+    request: ReplaceDomainRequest,
+    options?: RequestOptions,
+  ): Promise<Domain>;
+  /**
+   * Replaces a domain's writable configuration by identifier.
+   *
+   * @param domainId - The domain identifier.
+   * @param dmarcReportAddress - The DMARC report address, or `null` to clear it.
+   * @param sendingEnabled - Whether outbound sending should be enabled.
+   * @param options - Optional cancellation signal.
+   * @returns The updated domain.
+   * @throws `ConflictException` When switching sending on while cleanup is pending.
+   * @throws `ValidationException` When the request is invalid.
+   *
+   * @public
+   */
+  replace(
+    domainId: string,
+    dmarcReportAddress: string | null,
+    sendingEnabled: boolean,
+    options?: RequestOptions,
+  ): Promise<Domain>;
+  /**
+   * Replaces a domain's writable configuration by identifier while keeping
+   * sending enabled.
+   *
+   * @param domainId - The domain identifier.
+   * @param dmarcReportAddress - The DMARC report address, or `null` to clear it.
+   * @param options - Optional cancellation signal.
+   * @returns The updated domain.
+   * @throws `ValidationException` When the address is invalid.
+   *
+   * @public
+   */
+  replace(
+    domainId: string,
+    dmarcReportAddress: string | null,
+    options?: RequestOptions,
+  ): Promise<Domain>;
+  async replace(
+    domainId: string,
+    requestOrAddress: ReplaceDomainRequest | string | null,
+    sendingEnabledOrOptions?: boolean | RequestOptions,
+    maybeOptions?: RequestOptions,
+  ): Promise<Domain> {
+    const { request, options } = resolveReplaceDomainArguments(
+      requestOrAddress,
+      sendingEnabledOrOptions,
+      maybeOptions,
+    );
+    const path = `${this.#path()}/${encodeURIComponent(domainId)}`;
+    const data = (await this.#client.put(path, request, options)).as<DomainData>();
+    return new Domain({ client: this.#client, path, data });
+  }
+
+  /**
+   * Asks Corbie to rotate a domain's DKIM key ahead of the scheduled rotation.
+   *
+   * Refused with 409 unless the domain is verified for sending, has no rotation
+   * in progress, and last rotated at least 7 days ago.
+   *
+   * @param domainId - The domain identifier.
+   * @param options - Optional cancellation signal.
+   * @returns The updated domain.
+   * @throws `ConflictException` When the domain is not eligible for rotation.
+   *
+   * @public
+   */
+  async rotateDkimKey(domainId: string, options?: RequestOptions): Promise<Domain> {
+    const path = `${this.#path()}/${encodeURIComponent(domainId)}`;
+    const data = (
+      await this.#client.post(`${path}/dkim-rotation`, undefined, options)
+    ).as<DomainData>();
+    return new Domain({ client: this.#client, path, data });
   }
 
   #path(): string {

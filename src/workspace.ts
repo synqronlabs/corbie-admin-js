@@ -23,6 +23,7 @@ import { SmtpRelaysClient } from "./smtp-relays/client.js";
 import { StorageIntegrationsClient } from "./storage-integrations/client.js";
 import { SuppressionsClient } from "./suppressions/client.js";
 import { WebhookEndpointsClient } from "./webhook-endpoints/client.js";
+import { WebhookSubscriptionsClient } from "./webhook-subscriptions/client.js";
 
 /** Construction options for a {@link Workspace}. @public */
 export interface WorkspaceOptions {
@@ -269,6 +270,21 @@ export class Workspace {
    */
   webhookEndpoints(): WebhookEndpointsClient {
     return new WebhookEndpointsClient({ client: this.#client, tenantSlug: this.slug });
+  }
+
+  /**
+   * Accesses one listener's webhook subscriptions.
+   *
+   * @param listenerId - The listener whose subscriptions are accessed.
+   * @returns A client for webhook-subscription operations on that listener.
+   *
+   * @public
+   */
+  webhookSubscriptions(listenerId: string): WebhookSubscriptionsClient {
+    return new WebhookSubscriptionsClient({
+      client: this.#client,
+      path: `/tenants/${encodeURIComponent(this.slug)}/listeners/${encodeURIComponent(listenerId)}/webhook-subscriptions`,
+    });
   }
 
   /**

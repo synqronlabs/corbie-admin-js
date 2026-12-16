@@ -111,8 +111,12 @@ export class StorageIntegrationsClient {
   ): Promise<StorageIntegration> {
     requireRef(request.storageRef, "storage_ref");
     validateStorageConfig(request);
+    const body: CreateStorageIntegrationRequest = {
+      ...request,
+      forcePathStyle: request.forcePathStyle ?? false,
+    };
     const base = this.#path();
-    const data = (await this.#client.post(base, request, options)).as<StorageIntegrationData>();
+    const data = (await this.#client.post(base, body, options)).as<StorageIntegrationData>();
     return new StorageIntegration({ client: this.#client, path: `${base}/${data.id}`, data });
   }
 

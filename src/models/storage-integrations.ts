@@ -4,8 +4,16 @@
  * @packageDocumentation
  */
 
+import type { MaskedCredential } from "./integrations.js";
+
 /**
  * Wire representation of a tenant storage integration.
+ *
+ * `bucketName`, `region`, `endpointUrl`, `forcePathStyle`, and `accessKey` are
+ * returned exactly as the last create or update wrote them. The configuration
+ * fields and `secretKey` are omitted when the integration configuration cannot
+ * be read now. The integration record itself is still returned and can be
+ * updated or deleted.
  *
  * @public
  */
@@ -22,6 +30,18 @@ export interface StorageIntegrationData {
   readonly isActive: boolean;
   /** Whether credentials are stored for the integration. */
   readonly credentialsPresent: boolean;
+  /** Bucket name, when the stored configuration is readable. */
+  readonly bucketName?: string;
+  /** Bucket region, when the stored configuration is readable. */
+  readonly region?: string;
+  /** Endpoint URL, when the stored configuration is readable. */
+  readonly endpointUrl?: string;
+  /** Whether path-style addressing is forced, when readable. */
+  readonly forcePathStyle?: boolean;
+  /** Object-storage access key, when the stored configuration is readable. */
+  readonly accessKey?: string;
+  /** Masked secret-key metadata, when the stored configuration is readable. */
+  readonly secretKey?: MaskedCredential;
 }
 
 /**
@@ -42,7 +62,12 @@ export interface CreateStorageIntegrationRequest {
   readonly bucketName: string;
   /** Bucket region. */
   readonly region: string;
-  /** Endpoint URL; an empty string selects the AWS default. */
+  /**
+   * Endpoint URL; an empty string selects the AWS endpoint of the region.
+   *
+   * When present, it must be an absolute `http` or `https` URL without user
+   * information, query, or fragment.
+   */
   readonly endpointUrl: string;
   /** Whether to force path-style addressing. Defaults to `false`. */
   readonly forcePathStyle?: boolean;
@@ -64,7 +89,12 @@ export interface UpdateStorageIntegrationRequest {
   readonly bucketName: string;
   /** Bucket region. */
   readonly region: string;
-  /** Endpoint URL; an empty string selects the AWS default. */
+  /**
+   * Endpoint URL; an empty string selects the AWS endpoint of the region.
+   *
+   * When present, it must be an absolute `http` or `https` URL without user
+   * information, query, or fragment.
+   */
   readonly endpointUrl: string;
   /** Whether to force path-style addressing. Defaults to `false`. */
   readonly forcePathStyle?: boolean;

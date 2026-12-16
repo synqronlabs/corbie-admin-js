@@ -12,6 +12,7 @@ import type {
   UpdateListenerRequest,
 } from "../models/listeners.js";
 import { RoutingScriptsClient } from "../routing-scripts/client.js";
+import { WebhookSubscriptionsClient } from "../webhook-subscriptions/client.js";
 import { ListenerCredentialsClient } from "./credentials.js";
 import { ListenerMtaRateLimitClient } from "./mta-rate-limit.js";
 import { SendingDomainPoliciesClient } from "./sending-domain-policy.js";
@@ -137,7 +138,9 @@ export class Listener extends Entity<ListenerData> {
    * Enables or disables client notification publishing.
    *
    * Enabling creates the listener's durable consumer and starts event
-   * publishing; disabling stops publishing and retains the consumer.
+   * publishing; disabling stops publishing and retains the consumer. Events
+   * are published while publishing is enabled or the listener has at least one
+   * webhook subscription.
    *
    * @param enabled - Whether the listener should publish client notifications.
    * @param options - Optional cancellation signal.
@@ -177,6 +180,20 @@ export class Listener extends Entity<ListenerData> {
    */
   credentials(): ListenerCredentialsClient {
     return new ListenerCredentialsClient({ client: this.client, path: `${this.path}/credentials` });
+  }
+
+  /**
+   * Accesses this listener's webhook subscriptions.
+   *
+   * @returns A client for webhook-subscription operations.
+   *
+   * @public
+   */
+  webhookSubscriptions(): WebhookSubscriptionsClient {
+    return new WebhookSubscriptionsClient({
+      client: this.client,
+      path: `${this.path}/webhook-subscriptions`,
+    });
   }
 
   /**
