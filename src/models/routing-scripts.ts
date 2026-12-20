@@ -223,7 +223,7 @@ export interface ListenerScript {
   readonly listenerId: string;
   /** The listener kind. */
   readonly listenerType: ListenerType;
-  /** MTA only. Whether `mail.body:text()` may read the spooled body. */
+  /** MTA only. Whether the `mail.body` methods may read the spooled message. */
   readonly bodyAccess: boolean;
   /** The live revision, when one exists. */
   readonly published?: ScriptRevision;
@@ -255,7 +255,7 @@ export interface RollbackListenerScriptRequest {
  * @public
  */
 export interface UpdateListenerScriptBodyAccessRequest {
-  /** Whether the script may read the text/plain body. */
+  /** Whether the script may use the `mail.body` methods to read the spooled message. */
   readonly enabled: boolean;
 }
 
@@ -461,6 +461,11 @@ export interface ScriptHttpCall {
   readonly status: number;
   /** The simulated duration in milliseconds. */
   readonly durationMs: number;
+  /**
+   * The timeout actually applied to the call, in milliseconds, after the 800 ms
+   * maximum and the remaining transaction budget.
+   */
+  readonly timeoutMs: number;
   /** The request size in bytes. */
   readonly requestBytes: number;
   /** The response size in bytes. */
