@@ -397,13 +397,17 @@ await script.delete();
 
 `setBodyAccess(true)` opts an MTA listener's script into the `mail.body`
 methods (`text()`, `attachments()`, and `links()`). Submission listeners cannot
-enable it. `delete()` is idempotent and keeps the revision history, so a later
-`rollback()` can restore the script.
+enable it, a script that uses `mail.body` cannot be published or simulated while
+body access is off, and body access cannot be turned off while the live script
+uses `mail.body`. `delete()` is idempotent and keeps the revision history, so a
+later `rollback()` can restore the script.
 
 Simulation fixtures can include `bodyHtml` and `attachments` for MTA listeners
 with body access, in addition to the envelope, headers, and `bodyText`.
 `sizeBytes` applies to either listener type and defaults to the headers plus
-`bodyText`.
+`bodyText`. Each `corbie.http` call in the result reports `timeoutMs`, the
+timeout actually applied after the 800 ms maximum and the remaining transaction
+budget.
 
 Script intents are the effects a script stages. Their kinds are exposed as
 `scriptIntentKind.*`, and the sandbox result uses the
@@ -798,14 +802,24 @@ const hits = await (
 ### Connected apps - `ws.connectedApps()`
 
 ```ts
+import { connectedAppInstallationStatus } from "@corbie-js/admin";
+
 const apps = ws.connectedApps();
 
 for (const installation of await apps.list()) {
-  console.log(installation.appName, installation.scopes);
+  console.log(installation.appName, installation.status, installation.scopes);
+  if (installation.status === connectedAppInstallationStatus.revoked) {
+    console.log(installation.revokedAt);
+  }
 }
 
 await apps.revoke("installation-id");
 ```
+
+Revoked installations stay in the list as history. Check `status`
+(`connectedAppInstallationStatus.active` or `.revoked`) and `revokedAt` to tell
+them apart from active installations. Revoking an installation that is already
+revoked raises `ConflictException`.
 
 ### Mail analytics - `ws.mailAnalytics()`
 
@@ -907,7 +921,8 @@ groups:
   `InboundRoutingOutcome`, `InboundRoutingDisposition`,
   `TenantResourceSearchResult`, `TenantSearchResourceType`,
   `TenantDedicatedIPPool`.
-- **Connected applications:** `ConnectedAppsClient`, `ConnectedAppInstallation`.
+- **Connected applications:** `ConnectedAppsClient`, `ConnectedAppInstallation`,
+  `ConnectedAppInstallationStatus`, `connectedAppInstallationStatus`.
 - **Mail analytics:** the `MailAnalytics*` family (metrics, dimensions, buckets,
   breakdowns, series, lifecycle, listener overviews, latency, and task-size
   statistics).

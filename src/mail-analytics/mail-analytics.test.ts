@@ -17,12 +17,13 @@ function makeClient(fetchImpl: ReturnType<typeof createFetchStub>["fetch"]): Adm
 
 const validInterval = { startAt: "2026-09-01T01:00:00Z", endAt: "2026-09-02T01:00:00Z" };
 
-describe("MailAnalyticsClient interval validation", () => {
-  const client = () =>
-    makeClient(createFetchStub(() => ({ status: 200, body: overviewJson })).fetch)
-      .workspace("acme")
-      .mailAnalytics();
+function client() {
+  return makeClient(createFetchStub(() => ({ status: 200, body: overviewJson })).fetch)
+    .workspace("acme")
+    .mailAnalytics();
+}
 
+describe("MailAnalyticsClient interval validation", () => {
   it("accepts aligned intervals", () => {
     expect(() => client().overview(validInterval)).not.toThrow();
     expect(() =>

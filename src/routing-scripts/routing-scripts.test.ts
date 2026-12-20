@@ -27,7 +27,9 @@ const exportJson =
 const simulationJson =
   '{"revision":1,"terminal":{"kind":"deliver.shared"},"default_applied":false,' +
   '"intents":[{"kind":"header.set","header":"X-Test","value":"1"}],"skipped":[],"log":["ok"],' +
-  '"http_calls":[],"trace":[{"op":"handle"}],"duration_us":42}';
+  '"http_calls":[{"endpoint":"billing-hook","status":200,"duration_ms":12,' +
+  '"timeout_ms":800,"request_bytes":10,"response_bytes":20}],' +
+  '"trace":[{"op":"handle"}],"duration_us":42}';
 
 function makeClient(fetchImpl: ReturnType<typeof createFetchStub>["fetch"]): AdminClient {
   return new AdminClient({ baseUrl: BASE, token: "t", fetch: fetchImpl });
@@ -139,6 +141,9 @@ describe("RoutingScriptsClient", () => {
     });
     expect(result.terminal.kind).toBe("deliver.shared");
     expect(result.intents[0]?.header).toBe("X-Test");
+    expect(result.httpCalls).toHaveLength(1);
+    expect(result.httpCalls[0]?.endpoint).toBe("billing-hook");
+    expect(result.httpCalls[0]?.timeoutMs).toBe(800);
     expect(result.durationUs).toBe(42);
   });
 

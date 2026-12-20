@@ -36,12 +36,13 @@ export class ConnectedAppsClient {
   }
 
   /**
-   * Lists live installations, newest first.
+   * Lists installations, newest approval first.
    *
-   * The endpoint is not paginated.
+   * Revoked installations stay in the list as history; inspect `status` to
+   * tell them apart from active installations. The endpoint is not paginated.
    *
    * @param options - Optional cancellation signal.
-   * @returns Every live installation.
+   * @returns Every installation, active and revoked.
    * @throws `ApiException` When the control plane returns a non-success status.
    *
    * @public
@@ -56,11 +57,14 @@ export class ConnectedAppsClient {
    * Revokes an installation.
    *
    * Access ends immediately; the revoked grant is retained as history.
+   * Revoking an installation that is already revoked is a conflict
+   * (`connected_app_already_revoked`).
    *
    * @param installationId - The installation identifier.
    * @param options - Optional cancellation signal.
    * @returns `true` once the installation is revoked.
    * @throws `NotFoundException` When the installation is not visible.
+   * @throws `ConflictException` When the installation is already revoked.
    *
    * @public
    */

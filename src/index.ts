@@ -292,7 +292,11 @@ export type {
   MtaRateLimitScope,
   MtaRateLimitSource,
 } from "./models/mta-rate-limits.js";
-export type { ConnectedAppInstallation } from "./models/connected-apps.js";
+export { connectedAppInstallationStatus } from "./models/connected-apps.js";
+export type {
+  ConnectedAppInstallation,
+  ConnectedAppInstallationStatus,
+} from "./models/connected-apps.js";
 export { ConnectedAppsClient } from "./connected-apps/client.js";
 export type { ConnectedAppsClientOptions } from "./connected-apps/client.js";
 export type {
